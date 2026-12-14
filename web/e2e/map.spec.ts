@@ -11,7 +11,7 @@ test('review has a fitted map and accessible details', async ({ page }) => {
 test('map geometry failure leaves the position overlay and receiver controls usable', async ({
   page,
 }) => {
-  await page.route('**/countries-50m.json*', (route) =>
+  await page.route('**/countries-50m*.json*', (route) =>
     route.request().resourceType() === 'fetch' ? route.abort() : route.continue(),
   )
   await searchDemo(page)
