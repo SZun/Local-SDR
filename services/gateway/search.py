@@ -124,6 +124,8 @@ async def search(input: SearchInput, catalog: Catalog | None = None) -> SearchRe
                 option.availability = state.availability
                 option.free_slots = state.free_slots
                 option.capacity = state.capacity
+                if state.quality is not None:
+                    option.quality = state.quality
                 option.checked_at = state.checked_at
         ranked = await evaluate()
         warnings: list[str] = []
@@ -160,5 +162,5 @@ async def updates(ids: list[str]) -> AsyncGenerator[Status]:
             return
         for status in values:
             if status.id in ids and status.checked_at:
-                yield Status(**status.model_dump(exclude={"capacity"}))
+                yield Status(**status.model_dump(exclude={"capacity", "quality"}))
         await asyncio.sleep(30)

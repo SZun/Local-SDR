@@ -157,3 +157,14 @@ def test_observations_reject_unphysical_capacity(invalid: float) -> None:
     else:
         with pytest.raises(ValueError):
             Observation(id="test", capacity=invalid)
+
+
+def test_live_hf_quality_is_independent_of_receiver_load() -> None:
+    base = "status=active\nusers_max=4\nusers=1\n"
+    sample = parse_status("sample", base + "snr=11,18")
+    assert sample.quality == pytest.approx(0.6)
+    assert sample.free_slots == 3
+    for invalid in ("", "15", "10,0", "10,-1", "11,not-a-number", "15,9999"):
+        reading = parse_status("sample", base + "snr=" + invalid)
+        assert reading.quality is None
+        assert reading.availability == "available"

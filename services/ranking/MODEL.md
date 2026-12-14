@@ -29,3 +29,7 @@ assert len(table) == 12 * 24 * 19 * 36
 Path("services/ranking/fof2.bin").write_bytes(table)
 PY
 ```
+
+## Receiver quality
+
+[KiwiSDR's interface](https://github.com/jks-prv/Beagle_SDR_GPS/blob/master/web/kiwi/kiwi.js) presents SNR as overall and HF readings. The ranking uses the HF reading as a relative quality indicator where available. A provisional 30 dB ceiling maps positive readings to a fraction. Missing or implausible measurements use neutral quality. This measures the receiver environment, not the selected operator's signal strength.

@@ -11,3 +11,4 @@ class Observation(BaseModel):
     free_slots: int | None = Field(default=None, ge=0, le=1024)
     checked_at: str | None = None
     capacity: float | None = Field(default=None, ge=0, le=1)
+    quality: float | None = Field(default=None, ge=0, le=1)

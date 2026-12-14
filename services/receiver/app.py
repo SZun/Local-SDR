@@ -71,7 +71,6 @@ class Candidate(Observation):
     max_hz: int
     automatic: bool
     antenna: str
-    quality: float | None
 
 
 def compatible(stations: list[Station], query: Tuning) -> list[Candidate]:
