@@ -32,7 +32,7 @@ jobs:
       DATABASE_URL: postgresql://postgres:ephemeral@127.0.0.1/radio_test
       AMQP_URL: amqp://radio:ephemeral@127.0.0.1/
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: astral-sh/setup-uv@v7
@@ -48,7 +48,7 @@ jobs:
           uv run python scripts/catalog.py
           uv export --no-dev --no-hashes -o /tmp/requirements.txt
           uvx pip-audit -r /tmp/requirements.txt --no-deps --disable-pip
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
       - working-directory: web
@@ -71,7 +71,7 @@ jobs:
       - name: Bundle a fallback website report
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         run: uv run --locked python -m scripts.websites > web/build/health.json
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
           path: web/build
@@ -86,5 +86,5 @@ jobs:
       name: github-pages
       url: ${{ steps.publish.outputs.page_url }}
     steps:
-      - uses: actions/deploy-pages@v4
+      - uses: actions/deploy-pages@v5
         id: publish
