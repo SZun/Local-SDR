@@ -1,6 +1,6 @@
-# Callsign to local SDR
+# Local SDR
 
-[Open the listening site](https://szun.github.io/callsign-to-local-sdr/)
+[Open the listening site](https://szun.github.io/Local-SDR/)
 
 Hear a weak station through a public receiver near the station's estimated location.
 
@@ -54,7 +54,7 @@ pnpm --dir web check
 pnpm --dir web lint
 pnpm --dir web exec vitest run --coverage
 pnpm --dir web e2e
-PUBLIC_BASE_PATH=/callsign-to-local-sdr pnpm --dir web build
+PUBLIC_BASE_PATH=/Local-SDR pnpm --dir web build
 ```
 
 ## Website checks

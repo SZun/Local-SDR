@@ -63,7 +63,7 @@
   }
 </script>
 
-<svelte:head><title>Callsign to local SDR</title></svelte:head>
+<svelte:head><title>Local SDR</title></svelte:head>
 <main class:compact={!!review}>
   {#if !review}<div class="intro text-center">
       <h1>Find a nearby receiver</h1>

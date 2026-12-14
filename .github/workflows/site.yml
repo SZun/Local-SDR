@@ -66,7 +66,7 @@ jobs:
       - working-directory: web
         env:
           PUBLIC_API_URL: ${{ vars.PUBLIC_API_URL }}
-          PUBLIC_BASE_PATH: /callsign-to-local-sdr
+          PUBLIC_BASE_PATH: /Local-SDR
         run: pnpm build
       - name: Bundle a fallback website report
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

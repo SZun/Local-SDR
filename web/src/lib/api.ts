@@ -61,8 +61,7 @@ async function connect() {
   })
 }
 
-const reportUrl =
-  'https://raw.githubusercontent.com/SZun/callsign-to-local-sdr/receiver-health/health.json'
+const reportUrl = 'https://raw.githubusercontent.com/SZun/Local-SDR/receiver-health/health.json'
 let lastCheck: Health | undefined
 async function websites(catalog: Directory, signal: AbortSignal) {
   async function read(url: string) {

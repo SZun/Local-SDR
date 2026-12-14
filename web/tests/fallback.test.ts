@@ -28,7 +28,7 @@ it('uses only matching registrations, over HTTPS, with a fallback', async () => 
       }),
     )
   expect(await resolve('W1AW', signal, get)).toBe('FN31pr')
-  expect(get.mock.calls[1][0]).toContain('https://api.hamdb.org/v1/')
+  expect(get.mock.calls[1][0]).toBe('https://api.hamdb.org/v1/w1aw/json/local-sdr')
   expect(
     await resolve('W1AW', signal, async () =>
       Response.json({

@@ -1,5 +1,5 @@
 {
-  "name": "callsign-to-local-sdr",
+  "name": "local-sdr",
   "private": true,
   "type": "module",
   "scripts": {

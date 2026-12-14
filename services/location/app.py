@@ -88,9 +88,7 @@ async def resolve(query: Locate, client: httpx.AsyncClient) -> Location:
         urls.append(f"https://callook.info/{call}/json")
     # Send calls only to providers covering the ordinary national prefixes.
     if urls or re.match(r"^(?:V[A-GIKOY]|AX|C[F-KYZ]|D[A-R]|O[KL])", call):
-        urls.append(
-            f"https://api.hamdb.org/v1/{call.lower()}/json/callsign-to-local-sdr"
-        )
+        urls.append(f"https://api.hamdb.org/v1/{call.lower()}/json/local-sdr")
     warning = "No matching station location. Enter a grid, city or coordinates."
     for url in urls:
         try:

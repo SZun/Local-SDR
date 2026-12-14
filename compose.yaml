@@ -1,7 +1,7 @@
-name: callsign-sdr
+name: local-sdr
 x-api: &api
   build: .
-  image: callsign-sdr-local
+  image: local-sdr-api
   healthcheck:
     test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
     interval: 10s

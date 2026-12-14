@@ -1,4 +1,4 @@
-# Working on Callsign to local SDR
+# Working on Local SDR
 
 Read docs/requirements.md, docs/backend.md, GLOSSARY.md and the approved spec in docs/superpowers/specs before changing behavior. Use the commands in README.md. Keep the app runnable after each small change.
 

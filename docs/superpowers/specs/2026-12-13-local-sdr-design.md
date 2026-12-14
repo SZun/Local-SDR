@@ -1,4 +1,4 @@
-# Callsign to local SDR
+# Local SDR
 
 Approved design • December 13, 2026
 

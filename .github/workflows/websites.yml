@@ -15,7 +15,7 @@ permissions:
 concurrency: receiver-websites
 jobs:
   check:
-    if: github.ref == 'refs/heads/main' && github.repository == 'SZun/callsign-to-local-sdr'
+    if: github.ref == 'refs/heads/main' && github.repository == 'SZun/Local-SDR'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

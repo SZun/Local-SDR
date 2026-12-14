@@ -14,7 +14,7 @@
 
 <header class="flex items-center justify-between">
   <div class="brand flex items-center gap-3">
-    <img src={asset('logo.svg')} width="36" height="36" alt="" />Callsign to local SDR
+    <img src={asset('logo.svg')} width="36" height="36" alt="" />Local SDR
   </div>
   <div class="flex items-center">
     <button disabled={!ready} onclick={toggle} aria-label="Switch theme">

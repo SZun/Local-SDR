@@ -24,7 +24,7 @@ async def dispatch() -> bool:
     token = os.getenv("SDR_DISPATCH_TOKEN")
     if not token:
         return False
-    url = "https://api.github.com/repos/SZun/callsign-to-local-sdr/actions/workflows/directory.yml/dispatches"
+    url = "https://api.github.com/repos/SZun/Local-SDR/actions/workflows/directory.yml/dispatches"
     try:
         async with httpx.AsyncClient(timeout=3) as client:
             response = await client.post(

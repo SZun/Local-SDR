@@ -23,7 +23,7 @@ export async function resolve(call: string, signal: AbortSignal, get = fetch): P
   const endpoints: string[] = []
   if (/^(?:[KNW]|A[A-L])/.test(call)) endpoints.push(`https://callook.info/${key}/json`)
   if (endpoints.length || /^(?:V[A-GIKOY]|AX|C[F-KYZ]|D[A-R]|O[KL])/.test(call))
-    endpoints.push(`https://api.hamdb.org/v1/${key.toLowerCase()}/json/callsign-to-local-sdr`)
+    endpoints.push(`https://api.hamdb.org/v1/${key.toLowerCase()}/json/local-sdr`)
   for (const url of endpoints) {
     try {
       const res = await get(url, {

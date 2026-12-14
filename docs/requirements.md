@@ -1,4 +1,4 @@
-# callsign-to-local-sdr
+# Local SDR
 
 Product decisions through round 6. See [engineering decisions](engineering.md) and [feasibility notes](research/feasibility.md).
 
@@ -35,7 +35,7 @@ Target five seconds from Find receivers to reviewable results under normal condi
 ## Interface and scope (31–42)
 
 - Design for a basic web user on Chrome and Edge on Windows and macOS. Combine a modern HF radio frequency display and tactile controls with minimalist monochrome Material Design 3 styling inspired by Vercel. Include dark mode, large text and controls, strong contrast, keyboard navigation, and accessible labels.
-- Use the selected [C — Frequency first](prototypes/receiver-prototype.html) layout. Keep the main desktop workflow on one screen with a prominent frequency input followed by call sign and mode. Enter submits Find receivers from either text field. Open SDR requires a separate deliberate action. Follow the system theme by default with a small header toggle. Use one original minimalist radio-wave logo for the header, repository and favicon and retain callsign-to-local-sdr as the project name. Include short inline help. No settings or diagnostics panels.
+- Use the selected [C — Frequency first](prototypes/receiver-prototype.html) layout. Keep the main desktop workflow on one screen with a prominent frequency input followed by call sign and mode. Enter submits Find receivers from either text field. Open SDR requires a separate deliberate action. Follow the system theme by default with a small header toggle. Use one original minimalist radio-wave logo for the header, repository and favicon and use Local SDR as the display name and Local-SDR as the repository name. Include short inline help. No settings or diagnostics panels.
 - No app accounts, saved tuning settings, search history, favorite operators, saved nets, share links, or physical radio integration.
 
 ## Delivery (43–50)

@@ -54,3 +54,10 @@ test('first Tab reaches the frequency before header controls', async ({ page }) 
   await page.keyboard.press('Tab')
   await expect(dial).toBeFocused()
 })
+
+test('Local SDR identifies the app in both the tab and the header', async ({ page }) => {
+  await page.route('**/refresh', (r) => r.fulfill({ status: 204 }))
+  await page.goto('/')
+  await expect(page).toHaveTitle('Local SDR')
+  await expect(page.locator('header').getByText('Local SDR', { exact: true })).toBeVisible()
+})

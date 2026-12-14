@@ -46,7 +46,7 @@ async def test_fallback_ignores_old_alias_and_discards_profile() -> None:
         assert "secret" not in result.model_dump_json()
         assert requests == [
             "https://callook.info/W1AW/json",
-            "https://api.hamdb.org/v1/w1aw/json/callsign-to-local-sdr",
+            "https://api.hamdb.org/v1/w1aw/json/local-sdr",
         ]
 
 

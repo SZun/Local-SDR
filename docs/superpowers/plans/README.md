@@ -1,6 +1,6 @@
 # Delivery sequence
 
-The approved [design](../specs/2026-12-13-callsign-to-local-sdr-design.md) governs execution. The user requested continuous implementation and one final handoff. The initial [listening plan](2026-12-13-01-listening.md) contains illustrative red/green examples. Current file names, commands and defaults live in the [project guide](../../../README.md).
+The approved [design](../specs/2026-12-13-local-sdr-design.md) governs execution. The user requested continuous implementation and one final handoff. The initial [listening plan](2026-12-13-01-listening.md) contains illustrative red/green examples. Current file names, commands and defaults live in the [project guide](../../../README.md).
 
 - Prove frequency-first search and explicit opening through browser tests before using external receivers. Follow the [typed operations](../../../web/src/lib/search.graphql) and [schema](../../../services/gateway/schema.graphql).
 - Validate the independent public directory, call sign resolution, capability filtering and links. Use the static path for Pages when the backend is unconfigured.

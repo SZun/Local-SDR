@@ -1,6 +1,6 @@
-# Amateur radio listening
+# Local SDR
 
-A listener uses a remote receiver to hear a weak or distant station more clearly.
+Local SDR helps listeners open a remote receiver near the station they want to hear.
 
 ## Language
 
@@ -21,7 +21,6 @@ A software-defined radio receiver accessible over the internet.
 
 **Nearest SDR**
 The **remote SDR** geographically closest to the **target grid**'s reference point.
-_Avoid_ — local SDR
 
 **Recommended SDR**
 The compatible **remote SDR** ranked first for the requested frequency and mode based on availability, distance from the **target grid**, predicted propagation when available, and receiver quality.

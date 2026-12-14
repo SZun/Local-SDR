@@ -13,21 +13,23 @@
 
 ## Read-only checks
 
+The links below use the current Local SDR application ID. Measurements predate the rename.
+
 One HTTPS GET per row, using a sample GitHub Pages Origin header. Times include connection and JSON reading for the first four rows. These are single observations, insufficient for latency guarantees. No accounts were used or profiles saved.
 
 | Request | HTTP | Observed response | Elapsed |
 | --- | --- | --- | --- |
 | [Callook W1AW](https://callook.info/W1AW/json) | 200 | VALID, current call W1AW, FN31pr | 0.14 s |
 | [Callook invalid](https://callook.info/INVALID00000/json) | 200 | INVALID, no grid | 0.21 s |
-| [HamDB W1AW](https://api.hamdb.org/W1AW/json/callsign-to-local-sdr) | 200 | OK, matching call, FN31pr | 1.02 s |
-| [HamDB invalid](https://api.hamdb.org/INVALID00000/json/callsign-to-local-sdr) | 200 | NOT_FOUND in status, call and grid | 0.40 s |
+| [HamDB W1AW](https://api.hamdb.org/W1AW/json/local-sdr) | 200 | OK, matching call, FN31pr | 1.02 s |
+| [HamDB invalid](https://api.hamdb.org/INVALID00000/json/local-sdr) | 200 | NOT_FOUND in status, call and grid | 0.40 s |
 | [HamQTH W1AW](https://www.hamqth.com/api/v2/callbook/W1AW) | 401 | Anonymous request rejected | — |
 
 Both public JSON APIs returned `Access-Control-Allow-Origin: *` for both probes. Browser execution was not tested. Route through the stateless location service to keep raw profile fields away from the browser. The US checks establish response shape and agreement for one club station only. Verify other countries separately with public club calls and known reference grids.
 
 ## Follow-up HTTPS checks
 
-The unversioned HamDB endpoint redirected a VE3OSC request to plain HTTP. The original timings above do not establish end-to-end TLS. Use the [versioned HTTPS endpoint](https://api.hamdb.org/v1/w1aw/json/callsign-to-local-sdr) directly with lowercase calls and reject transport downgrades. Six follow-up requests with redirects disabled returned HTTP 200 and wildcard CORS. W1AW, VE3OSC and DL0DL returned matching calls and grids. VK2WI, OK1KPI and INVALID00000 returned NOT_FOUND. These misses do not establish whether a call is active or a country is supported.
+The unversioned HamDB endpoint redirected a VE3OSC request to plain HTTP. The original timings above do not establish end-to-end TLS. Use the [versioned HTTPS endpoint](https://api.hamdb.org/v1/w1aw/json/local-sdr) directly with lowercase calls and reject transport downgrades. Six follow-up requests with redirects disabled returned HTTP 200 and wildcard CORS. W1AW, VE3OSC and DL0DL returned matching calls and grids. VK2WI, OK1KPI and INVALID00000 returned NOT_FOUND. These misses do not establish whether a call is active or a country is supported.
 
 For manual city input, prefer a local city index or separately verified geocoder. The [public Nominatim policy](https://operations.osmfoundation.org/policies/nominatim/) restricts traffic to one request per second and prohibits autocomplete. Keep manual grid and coordinate entry independent of online geocoding.
 
