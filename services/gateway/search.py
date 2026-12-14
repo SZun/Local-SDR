@@ -130,7 +130,7 @@ async def search(input: SearchInput, catalog: Catalog | None = None) -> SearchRe
                 option.checked_at = state.checked_at
         ranked = await evaluate()
         warnings: list[str] = []
-        if len(ranked.options) < len(options):
+        if any(s.availability in {"offline", "full"} for s in observations):
             warnings.append("Skipped full or offline receivers.")
         if not ranked.options:
             warnings.append(

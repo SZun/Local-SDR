@@ -47,6 +47,7 @@ async def test_search(monkeypatch: pytest.MonkeyPatch) -> None:
     assert [s.id for s in result.options] == ["8", "7", "6", "5"]
     assert result.options[0].url == "https://radio.example/?f=7100usb"
     assert result.options[0].availability == "unknown"
+    assert "Skipped full or offline receivers." not in result.warnings
     assert not result.needs_location
 
 

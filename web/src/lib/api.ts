@@ -133,7 +133,6 @@ export async function search(
     if (!catalog.receivers.length) return offline(input, signal, catalog, stage)
     stage('Checking receiver websites…')
     const health = await websites(catalog, signal)
-    if (!health) throw Error('Website checks unavailable')
     return offline(input, signal, catalog, stage, health)
   }
   return new Promise((resolve, reject) => {

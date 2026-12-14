@@ -152,7 +152,16 @@
   </div>
   {#if blocked === selected && href}
     <p role="alert">
-      Popup blocked. <a class="underline" {href} target="_blank" rel="external noopener noreferrer">
+      Popup blocked. <a
+        class="underline"
+        onclick={() => {
+          opened = selected
+          blocked = undefined
+        }}
+        {href}
+        target="_blank"
+        rel="external noopener noreferrer"
+      >
         Open SDR directly
       </a>
     </p>

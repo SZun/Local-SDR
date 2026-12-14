@@ -122,3 +122,14 @@ test('a refused connection can be dismissed for this search without losing tunin
   await open.click()
   await expect.poll(() => context.pages().at(-1)?.url()).toContain('/demo-2/?f=14250')
 })
+
+test('direct fallback after popup blocking can also skip a failed website', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.open = () => null
+  })
+  await searchDemo(page)
+  await page.getByRole('button', { name: 'Open SDR' }).click()
+  await page.getByRole('link', { name: 'Open SDR directly' }).click()
+  await page.getByRole('button', { name: 'Couldn’t connect' }).click()
+  await expect(page.getByRole('radio', { name: /Receiver 2/ })).toBeChecked()
+})

@@ -64,10 +64,11 @@ it('checks the latest website report on each directory search and falls back to 
   }
   const catalog = { updatedAt: 'v1', receivers: ['one', 'two'].map((id) => ({ ...station, id })) }
   const health = { directory: 'v1', checkedAt: new Date().toISOString(), reachable: ['two'] }
+  let bundled = true
   let online = true
   vi.stubGlobal('fetch', async (url: string) => {
     if (url === './directory.json') return Response.json(catalog)
-    if (url === './health.json')
+    if (bundled && url === './health.json')
       return Response.json({
         ...health,
         checkedAt: new Date(Date.now() - 10000).toISOString(),
@@ -87,6 +88,12 @@ it('checks the latest website report on each directory search and falls back to 
     expect(
       (await fresh.search(input, new AbortController().signal)).options.map((r) => r.id),
     ).toEqual(['one'])
+    bundled = false
+    vi.resetModules()
+    const manual = await import('../src/lib/api')
+    const result = await manual.search(input, new AbortController().signal)
+    expect(result.grid).toBe('FN31')
+    expect(result.warnings.join(' ')).toContain('Website checks unavailable')
   } finally {
     vi.unstubAllGlobals()
   }

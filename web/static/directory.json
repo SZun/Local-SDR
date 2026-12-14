@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-14T00:09:52Z",
+  "updatedAt": "2026-12-14T00:26:02Z",
   "receivers": [
     {
       "id": "kfs-omni",
@@ -25,12 +25,12 @@
       "reviewedOn": "2026-12-13"
     },
     {
-      "id": "k9dxi",
-      "name": "Presque Isle, WI · K9DXI",
+      "id": "k9mq",
+      "name": "Northwest Indiana · K9MQ",
       "network": "KiwiSDR",
-      "baseUrl": "http://k9dxikiwi.proxy.kiwisdr.com:8073/",
-      "lat": 46.23,
-      "lon": -89.595,
+      "baseUrl": "http://sdr.k9mq.com:8073/",
+      "lat": 41.45,
+      "lon": -87.44,
       "minHz": 1800000,
       "maxHz": 30000000,
       "modes": [
@@ -40,11 +40,11 @@
         "AM",
         "FM"
       ],
-      "antenna": "85 m loop",
+      "antenna": "Loop on ground with preamp",
       "automatic": true,
-      "source": "http://k9dxikiwi.proxy.kiwisdr.com:8073/",
-      "statusUrl": "http://k9dxikiwi.proxy.kiwisdr.com:8073/status",
-      "review": "Public tuning control observed",
+      "source": "http://sdr.k9mq.com:8073/",
+      "statusUrl": "http://sdr.k9mq.com:8073/status",
+      "review": "Receiver page and public status verified",
       "reviewedOn": "2026-12-13"
     },
     {
