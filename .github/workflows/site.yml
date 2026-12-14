@@ -68,6 +68,9 @@ jobs:
           PUBLIC_API_URL: ${{ vars.PUBLIC_API_URL }}
           PUBLIC_BASE_PATH: /callsign-to-local-sdr
         run: pnpm build
+      - name: Bundle a fallback website report
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: uv run --locked python -m scripts.websites > web/build/health.json
       - uses: actions/upload-pages-artifact@v4
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:

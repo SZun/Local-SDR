@@ -2,6 +2,7 @@ import asyncio
 import re
 import socket
 from collections.abc import Awaitable, Callable
+from datetime import UTC, datetime
 from ipaddress import ip_address
 from urllib.parse import urlsplit
 
@@ -167,13 +168,64 @@ async def probe(
         return unknown
 
 
+async def reachable(station: Station, timeout: float = 0.9) -> bool:
+    """Fetch only reviewed landing pages. Never follow redirects or start a stream."""
+    address = urlsplit(station.baseUrl)
+    host = address.hostname
+    port = address.port or (443 if address.scheme == "https" else 80)
+    if station.restricted or not host or port not in {80, 443, 8073, 8075, 8901, 8902}:
+        return False
+    try:
+        async with asyncio.timeout(timeout):
+            ips = [ip_address(ip) for ip in await resolve(host, port)]
+            if not ips or any(not ip.is_global or ip.is_multicast for ip in ips):
+                return False
+            async with (
+                httpx.AsyncClient(trust_env=False, follow_redirects=False) as client,
+                client.stream(
+                    "GET",
+                    f"{address.scheme}://{ips[0]}:{port}{address.path}",
+                    headers={"Host": address.netloc, "Accept-Encoding": "identity"},
+                    extensions={"sni_hostname": host},
+                ) as response,
+            ):
+                return (
+                    response.status_code == 200
+                    and response.headers.get("content-type", "")
+                    .lower()
+                    .split(";")[0]
+                    .strip()
+                    == "text/html"
+                )
+    except (httpx.HTTPError, OSError, ValueError):
+        return False
+
+
+async def inspect_station(station: Station, verify_page: bool) -> Observation:
+    if not verify_page:
+        return await probe(station)
+    ok, status = await asyncio.gather(reachable(station), probe(station))
+    if not ok:
+        return Observation(
+            id=station.id,
+            availability="offline",
+            checked_at=datetime.now(UTC).isoformat(),
+        )
+    return status
+
+
 async def check(request: Checks, stations: list[Station]) -> list[Observation]:
     by_id = {s.id: s for s in stations if not s.restricted}
     selected = [by_id[i] for i in dict.fromkeys(request.ids) if i in by_id]
     result: list[Observation] = []
     for offset in range(0, len(selected), 4):
         result.extend(
-            await asyncio.gather(*(probe(s) for s in selected[offset : offset + 4]))
+            await asyncio.gather(
+                *(
+                    inspect_station(s, request.stop_after_four)
+                    for s in selected[offset : offset + 4]
+                )
+            )
         )
         if (
             request.stop_after_four

@@ -20,7 +20,15 @@
   let selected = $state(untrack(() => stations.find(eligible)?.id))
   let choice = $derived(stations.find((r) => r.id === selected))
   let href = $derived(choice && eligible(choice) && destination(choice.url))
-  let opened = $state(false)
+  let opened = $state<string>()
+  let skipped = $state('')
+  function failed() {
+    if (!choice || choice.id !== opened) return
+    skipped = choice.name
+    next()
+    updates = updates.filter((r) => r.id !== opened)
+    opened = undefined
+  }
   let blocked = $state<string>()
   const launch = receiverTab()
   onMount(() =>
@@ -45,7 +53,7 @@
   }
   function open() {
     if (!href) return
-    opened = launch(href)
+    opened = launch(href) ? selected : undefined
     blocked = opened ? undefined : selected
   }
 </script>
@@ -115,6 +123,11 @@
     {/each}
   </fieldset>
 </div>
+{#if skipped}<p role="status">
+    Skipped {skipped} for this search. {choice
+      ? 'Confirm the next receiver with Open SDR.'
+      : 'Run Find receivers again to retry.'}
+  </p>{/if}
 {#if choice}
   <div class="flex flex-wrap gap-3 items-center justify-between mt-4">
     <div class="grow basis-60" aria-live="polite">
@@ -144,7 +157,12 @@
       </a>
     </p>
   {/if}
-  {#if opened}<p>Press Play or Start on the receiver page if needed.</p>{/if}
+  {#if opened === selected}
+    <div class="flex flex-wrap items-center gap-2 mt-3">
+      <p>Press Play or Start on the receiver page if needed.</p>
+      <button onclick={failed}>Couldn’t connect? Skip this receiver</button>
+    </div>
+  {/if}
 {:else}<p>No available receiver. Try another search.</p>{/if}
 
 <style>

@@ -1,0 +1,49 @@
+name: Check receiver websites
+on:
+  schedule:
+    - cron: '8,23,38,53 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/websites.yml
+      - scripts/websites.py
+      - services/receiver/app.py
+      - web/static/directory.json
+permissions:
+  contents: read
+concurrency: receiver-websites
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main' && github.repository == 'SZun/callsign-to-local-sdr'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: '3.12'
+      - run: uv run --locked --no-dev python -m scripts.websites > "$RUNNER_TEMP/health.json"
+      - name: Publish only the latest receiver IDs and check time
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          repo="repos/$GITHUB_REPOSITORY"
+          ref="heads/receiver-health"
+          head=$(gh api "$repo/git/matching-refs/$ref" --jq '.[0].object.sha // empty')
+          tree=$(jq -n --rawfile report "$RUNNER_TEMP/health.json" \
+            '{tree:[{path:"health.json",mode:"100644",type:"blob",content:$report}]}' |
+            gh api "$repo/git/trees" --input - --jq .sha)
+          sha=$(jq -n --arg tree "$tree" --arg parent "$head" \
+            '{tree:$tree,message:"Check receiver websites",parents:[$parent | select(length>0)]}' |
+            gh api "$repo/git/commits" --input - --jq .sha)
+          if [ -z "$head" ]; then
+            gh api "$repo/git/refs" -f ref="refs/$ref" -f sha="$sha"
+          else
+            gh api --method PATCH "$repo/git/refs/$ref" -f sha="$sha"
+          fi

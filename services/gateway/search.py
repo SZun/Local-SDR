@@ -118,7 +118,8 @@ async def search(input: SearchInput, catalog: Catalog | None = None) -> SearchRe
         )
         observations = await observe(checks, catalog) if checks.ids else []
         states = {s.id: s for s in observations}
-        for option in options:
+        request.options = [s for s in options if s.id in states]
+        for option in request.options:
             state = states.get(option.id)
             if state:
                 option.availability = state.availability

@@ -105,3 +105,20 @@ test('skips unsupported and unsafe destinations, and explains HTTP-only handoff'
   await expect(page.getByText(/HTTP only/)).toBeVisible()
   await expect(page.getByText(/skipped/i)).toBeVisible()
 })
+
+test('a refused connection can be dismissed for this search without losing tuning', async ({
+  page,
+  context,
+}) => {
+  await searchDemo(page)
+  await context.route('**/demo-1/**', (r) => r.abort('connectionrefused'))
+  const open = page.getByRole('button', { name: 'Open SDR' })
+  await open.click()
+  await page.getByRole('button', { name: 'Couldn’t connect' }).click()
+  await expect(page.getByRole('radio')).toHaveCount(3)
+  await expect(page.getByRole('radio').first()).toBeChecked()
+  await expect(page.getByText(/Receiver 2 · 14.250.*USB/)).toBeVisible()
+  await expect(page.getByText(/skipped.*this search/i)).toBeVisible()
+  await open.click()
+  await expect.poll(() => context.pages().at(-1)?.url()).toContain('/demo-2/?f=14250')
+})

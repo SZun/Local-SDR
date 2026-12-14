@@ -6,7 +6,7 @@ Hear a weak station through a public receiver near the station's estimated locat
 
 1. Enter the frequency shown on your radio. For example, 14.250 MHz and 14250 kHz mean the same thing.
 2. Enter the station's call sign. Check the mode and choose **Find receivers**.
-3. Check the map and choose a receiver. **Open SDR** sends you to its site. Press Play or Start there if needed. Use an alternative if a receiver is busy or noisy.
+3. Check the map and choose a receiver. **Open SDR** sends you to its site. Press Play or Start there if needed. If a site refuses the connection, return to this tab and choose **Couldn’t connect? Skip this receiver**. Confirm with **Open SDR** to keep the frequency and mode. The skip lasts for this search only.
 
 Try W1AW and 14.250 MHz USB to test the controls. This example makes no claim that W1AW is on that frequency. Use a station you can hear now to test actual reception. A registered grid may differ from the station's current location. Correct it with a grid such as FN31pr, decimal latitude and longitude, or a unique city and two-letter country code.
 
@@ -56,6 +56,12 @@ pnpm --dir web exec vitest run --coverage
 pnpm --dir web e2e
 PUBLIC_BASE_PATH=/callsign-to-local-sdr pnpm --dir web build
 ```
+
+## Website checks
+
+The public site filters receivers before ranking. GitHub Actions checks the reviewed landing pages every 15 minutes and at publication. The schedule can be delayed. Only receiver IDs and timestamps are published on the receiver-health branch. The browser requests that report on each directory search and uses the newest matching report available, including one bundled with the site. A warning appears after 45 minutes. The full backend checks up to eight shortlisted websites at search time. Run `uv run python -m scripts.websites` to inspect the report locally.
+
+Checks request the landing page without connecting to audio. A successful HTML response does not guarantee a free slot, audio, or a connection from another network. The app cannot read another site's connection error in the receiver tab. The skip control lets you recover without changing your saved preferences.
 
 ## Operations
 

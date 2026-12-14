@@ -1,4 +1,4 @@
-import { offline, type Directory } from './fallback'
+import { offline, type Directory, type Health } from './fallback'
 import type { SearchInput, SearchResult, Status } from './contracts'
 import type { ApolloClient } from '@apollo/client/core'
 
@@ -61,6 +61,41 @@ async function connect() {
   })
 }
 
+const reportUrl =
+  'https://raw.githubusercontent.com/SZun/callsign-to-local-sdr/receiver-health/health.json'
+let lastCheck: Health | undefined
+async function websites(catalog: Directory, signal: AbortSignal) {
+  async function read(url: string) {
+    try {
+      const response = await fetch(url, {
+        cache: 'no-store',
+        credentials: 'omit',
+        referrerPolicy: 'no-referrer',
+        signal: AbortSignal.any([signal, AbortSignal.timeout(1100)]),
+      })
+      if (!response.ok) return
+      const data: Health = await response.json()
+      if (
+        data.directory !== catalog.updatedAt ||
+        !Array.isArray(data.reachable) ||
+        !data.reachable.every((id) => typeof id === 'string') ||
+        !Number.isFinite(Date.parse(data.checkedAt))
+      )
+        return
+      if (
+        !lastCheck ||
+        lastCheck.directory !== data.directory ||
+        Date.parse(data.checkedAt) > Date.parse(lastCheck.checkedAt)
+      )
+        lastCheck = data
+    } catch {
+      signal.throwIfAborted()
+    }
+  }
+  await Promise.all([read(reportUrl), read('./health.json')])
+  return lastCheck?.directory === catalog.updatedAt ? lastCheck : undefined
+}
+
 export async function search(
   input: SearchInput,
   caller: AbortSignal,
@@ -94,7 +129,12 @@ export async function search(
       }
     }
     stage('Reading receiver directory…')
-    return offline(input, signal, await directory(), stage)
+    const catalog = await directory()
+    if (!catalog.receivers.length) return offline(input, signal, catalog, stage)
+    stage('Checking receiver websites…')
+    const health = await websites(catalog, signal)
+    if (!health) throw Error('Website checks unavailable')
+    return offline(input, signal, catalog, stage, health)
   }
   return new Promise((resolve, reject) => {
     const abort = () => reject(signal.reason)

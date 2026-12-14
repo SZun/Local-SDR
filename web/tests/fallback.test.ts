@@ -122,3 +122,27 @@ it('never offers restricted entries even in stale snapshots', async () => {
   const receivers = [{ ...station, restricted: true }]
   expect((await offline(search, signal, { updatedAt: '', receivers })).options).toEqual([])
 })
+
+it('uses only recently checked websites before taking the nearest four', async () => {
+  const receivers = ['a', 'b', 'c', 'e', 'f', 'g'].map((id, i) => ({ ...station, id, lat: 41 + i }))
+  const catalog = { updatedAt: 'v1', receivers }
+  const health = {
+    directory: 'v1',
+    checkedAt: new Date().toISOString(),
+    reachable: ['b', 'c', 'e', 'f', 'g'],
+  }
+  const result = await offline(search, signal, catalog, undefined, health)
+  expect(result.options.map((x) => x.id)).toEqual(['b', 'c', 'e', 'f'])
+  expect(result.warnings.join(' ')).toMatch(/website/i)
+  expect(
+    (await offline(search, signal, catalog, undefined, { ...health, reachable: [] })).options,
+  ).toEqual([])
+})
+
+it('warns when only an old website report remains and explains an empty report', async () => {
+  const catalog = { updatedAt: 'v1', receivers: [station] }
+  const health = { directory: 'v1', checkedAt: '2020-01-01T00:00:00Z', reachable: [] }
+  const result = await offline(search, signal, catalog, undefined, health)
+  expect(result.warnings.join(' ')).toMatch(/out of date/i)
+  expect(result.warnings.join(' ')).toMatch(/no receiver websites responded/i)
+})

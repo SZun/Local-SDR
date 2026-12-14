@@ -38,3 +38,56 @@ it('announces the local search stages and honors cancellation', async () => {
   controller.abort()
   await expect(search(input, controller.signal)).rejects.toMatchObject({ name: 'AbortError' })
 })
+
+it('checks the latest website report on each directory search and falls back to the bundled check', async () => {
+  vi.resetModules()
+  const api = await import('../src/lib/api')
+  const input = {
+    call: 'W1AW',
+    grid: 'FN31',
+    mode: 'USB',
+    hz: 14250000,
+    favorites: [],
+    exclusions: [],
+  }
+  const station = {
+    lat: 41,
+    lon: -73,
+    name: 'Radio',
+    network: 'WebSDR',
+    baseUrl: 'https://example.org/',
+    minHz: 1,
+    maxHz: 30000000,
+    modes: ['USB'],
+    antenna: 'wire',
+    automatic: true,
+  }
+  const catalog = { updatedAt: 'v1', receivers: ['one', 'two'].map((id) => ({ ...station, id })) }
+  const health = { directory: 'v1', checkedAt: new Date().toISOString(), reachable: ['two'] }
+  let online = true
+  vi.stubGlobal('fetch', async (url: string) => {
+    if (url === './directory.json') return Response.json(catalog)
+    if (url === './health.json')
+      return Response.json({
+        ...health,
+        checkedAt: new Date(Date.now() - 10000).toISOString(),
+        reachable: ['one'],
+      })
+    if (!online) throw Error('offline')
+    return Response.json(health)
+  })
+  try {
+    const run = async () =>
+      (await api.search(input, new AbortController().signal)).options.map((r) => r.id)
+    expect(await run()).toEqual(['two'])
+    online = false
+    expect(await run()).toEqual(['two'])
+    vi.resetModules()
+    const fresh = await import('../src/lib/api')
+    expect(
+      (await fresh.search(input, new AbortController().signal)).options.map((r) => r.id),
+    ).toEqual(['one'])
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})

@@ -27,6 +27,11 @@ async def catalog() -> list[Station]:
 
 
 async def test_search(monkeypatch: pytest.MonkeyPatch) -> None:
+    async def online(s: Station) -> bool:
+        return True
+
+    monkeypatch.setattr("services.receiver.app.reachable", online)
+
     # Fix the clock because actual ionospheric conditions change the ordering.
     class ReferenceClock:
         @staticmethod
@@ -123,3 +128,16 @@ async def test_quota_and_allowlist_for_minified_apollo_and_websocket() -> None:
         for _ in range(40):
             assert (await client.post("/graphql", json={})).status_code == 400
         assert (await client.post("/graphql", json={})).status_code == 429
+
+
+async def test_unchecked_receivers_do_not_backfill_failures(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def unavailable(s: Station) -> bool:
+        return False
+
+    monkeypatch.setattr("services.receiver.app.reachable", unavailable)
+    result = await search(
+        SearchInput(call="W1AW", hz=7100000, grid="EN61", mode="USB"), catalog
+    )
+    assert not result.options

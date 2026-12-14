@@ -168,3 +168,56 @@ def test_live_hf_quality_is_independent_of_receiver_load() -> None:
         reading = parse_status("sample", base + "snr=" + invalid)
         assert reading.quality is None
         assert reading.availability == "available"
+
+
+@pytest.mark.parametrize(
+    "case", ["refused", "timeout", "redirect", "error", "html", "private"]
+)
+async def test_search_checks_receiver_website(
+    case: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def lookup(host: str, port: int) -> list[str]:
+        return ["127.0.0.1" if case == "private" else "8.8.8.8"]
+
+    async def respond(
+        self: httpx.AsyncHTTPTransport, request: httpx.Request
+    ) -> httpx.Response:
+        assert case != "private"
+        assert str(request.url) == "http://8.8.8.8:8902/index1a.html"
+        assert request.headers["Host"] == "radio.example:8902"
+        if case == "refused":
+            raise httpx.ConnectError("refused")
+        if case == "timeout":
+            raise httpx.ReadTimeout("timeout")
+        return httpx.Response(
+            {"redirect": 302, "error": 503}.get(case, 200),
+            headers={"content-type": "text/html"},
+            text="<html>Radio</html>",
+        )
+
+    monkeypatch.setattr("services.receiver.app.resolve", lookup)
+    monkeypatch.setattr(
+        httpx.AsyncHTTPTransport,
+        "handle_async_request",
+        respond,
+    )
+    result = await check(
+        Checks(ids=["one"], stop_after_four=True),
+        [station(network="WebSDR", baseUrl="http://radio.example:8902/index1a.html")],
+    )
+    assert result[0].availability == ("unknown" if case == "html" else "offline")
+
+
+async def test_website_report_only_lists_passing_receivers(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from scripts import websites
+
+    async def respond(s: Station, timeout: float) -> bool:
+        return s.id == "ok"
+
+    monkeypatch.setattr(websites, "reachable", respond)
+    report = await websites.report("v1", [station(id="ok"), station(id="bad")])
+    assert report["reachable"] == ["ok"]
+    assert report["directory"] == "v1"
+    assert report["checkedAt"]

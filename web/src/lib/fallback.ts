@@ -62,6 +62,7 @@ type Station = Position & {
   restricted?: boolean
   automatic: boolean
 }
+export type Health = { directory: string; checkedAt: string; reachable: string[] }
 export type Directory = { updatedAt: string; receivers: Station[] }
 
 function distance(a: Position, b: Position) {
@@ -111,6 +112,7 @@ export async function offline(
   signal: AbortSignal,
   catalog: Directory,
   stage?: (text: string) => void,
+  health?: Health,
 ): Promise<SearchResult> {
   stage?.('Checking station location…')
   const grid = input.grid?.trim() || (await resolve(input.call, signal))
@@ -131,6 +133,7 @@ export async function offline(
   const options = catalog.receivers
     .filter(
       (s) =>
+        (!health || health.reachable.includes(s.id)) &&
         !s.restricted &&
         !input.exclusions.includes(s.id) &&
         s.minHz <= input.hz &&
@@ -167,6 +170,18 @@ export async function offline(
     target,
     options,
     needsLocation: false,
-    warnings: ['Directory mode · Ranked by distance. Live status and propagation unavailable.'],
+    warnings: [
+      health
+        ? 'Receiver websites checked ' +
+          new Date(health.checkedAt).toLocaleString() +
+          '. Ranked by distance. Free slots unknown.'
+        : 'Directory mode · Website checks unavailable. Ranked by distance.',
+      ...(health && Date.now() - Date.parse(health.checkedAt) > 45 * 60_000
+        ? ['Website checks are out of date. Some receivers may have gone offline.']
+        : []),
+      ...(health && !health.reachable.length
+        ? ['No receiver websites responded. Please try again later.']
+        : []),
+    ],
   }
 }
