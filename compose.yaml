@@ -67,3 +67,4 @@ services:
       retries: 20
 volumes:
   stations:
+    name: ${STATIONS_VOLUME:-local-sdr_stations}

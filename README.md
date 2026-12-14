@@ -18,7 +18,9 @@ Try W1AW and 14.250 MHz USB to test the controls. This example makes no claim th
 
 ## Run locally
 
-Install Docker Desktop with Compose and run from the repository root.
+Install Docker Desktop with Compose. If you have an existing installation, stop the previous stack before starting Local SDR. To reuse its database, find the volume with `docker volume ls --filter label=com.docker.compose.volume=stations` and set `STATIONS_VOLUME` to its name in the repository’s local `.env` file. New installations use `local-sdr_stations`.
+
+Run from the repository root.
 
 ```sh
 docker compose up --build -d --wait
