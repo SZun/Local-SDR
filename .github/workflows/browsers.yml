@@ -1,0 +1,35 @@
+name: Desktop browsers
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'web/**'
+      - '.github/workflows/browsers.yml'
+permissions:
+  contents: read
+jobs:
+  desktop:
+    runs-on: ${{ matrix.platform }}
+    timeout-minutes: 14
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [windows-2025, macos-15]
+        channel: [chrome, msedge]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Run on installed browser
+        working-directory: web
+        shell: bash
+        env:
+          BROWSER_CHANNEL: ${{ matrix.channel }}
+        run: |
+          npm install --global pnpm@12.23.0
+          pnpm install --frozen-lockfile
+          pnpm e2e --workers=2
