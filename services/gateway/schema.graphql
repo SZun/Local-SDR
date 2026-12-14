@@ -36,11 +36,19 @@ input SearchInput {
 }
 
 type SearchResult {
+  station: StationInfo
   target: Position
   grid: String
   options: [Receiver!]!
   warnings: [String!]!
   needsLocation: Boolean!
+}
+
+type StationInfo {
+  name: String!
+  locality: String!
+  licenseClass: String!
+  source: String!
 }
 
 type Status {

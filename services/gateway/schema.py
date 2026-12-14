@@ -45,7 +45,16 @@ class Receiver(Status):
 
 
 @strawberry.type
+class StationInfo:
+    name: str
+    locality: str
+    license_class: str
+    source: str
+
+
+@strawberry.type
 class SearchResult:
+    station: StationInfo | None
     target: Position | None
     grid: str | None
     options: list[Receiver]

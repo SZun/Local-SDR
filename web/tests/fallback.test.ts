@@ -146,3 +146,99 @@ it('warns when only an old website report remains and explains an empty report',
   expect(result.warnings.join(' ')).toMatch(/out of date/i)
   expect(result.warnings.join(' ')).toMatch(/no receiver websites responded/i)
 })
+
+it('shows the matching registration and city without a street, ZIP or trustee', async () => {
+  const record = {
+    status: 'VALID',
+    current: { callsign: 'W1AW', operClass: 'EXTRA' },
+    location: { gridsquare: 'FN31pr' },
+    name: 'ARRL HQ OPERATORS CLUB',
+    address: { line1: 'private street', line2: 'NEWINGTON, CT 06111-1234' },
+    trustee: { name: 'private trustee' },
+  }
+  vi.stubGlobal('fetch', async () => Response.json(record))
+  try {
+    const result = await offline({ ...search, grid: undefined }, signal, {
+      updatedAt: 'v1',
+      receivers: [],
+    })
+    expect(result.station).toEqual({
+      name: 'ARRL HQ OPERATORS CLUB',
+      locality: 'Newington, CT',
+      licenseClass: 'Extra',
+      source: 'Callook',
+    })
+    expect(JSON.stringify(result)).not.toMatch(/06111|private/)
+    expect((await offline(search, signal, { updatedAt: 'v1', receivers: [] })).station).toBeNull()
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
+
+it('discards mismatched registrations and uses HamDB city and name', async () => {
+  const get = vi
+    .fn()
+    .mockResolvedValueOnce(
+      Response.json({
+        status: 'VALID',
+        current: { callsign: 'W2ZZ' },
+        name: 'Wrong Name',
+        location: { gridsquare: 'FN11' },
+      }),
+    )
+    .mockResolvedValueOnce(
+      Response.json({
+        hamdb: {
+          messages: { status: 'OK' },
+          callsign: {
+            call: 'W1AW',
+            fname: 'ALICE',
+            name: 'EXAMPLE',
+            grid: 'FN31',
+            addr1: 'private',
+            addr2: 'WEST HARTFORD',
+            state: 'CT',
+            country: 'United States',
+            class: 'G',
+          },
+        },
+      }),
+    )
+  vi.stubGlobal('fetch', get)
+  try {
+    const result = await offline({ ...search, grid: undefined }, signal, {
+      updatedAt: 'v1',
+      receivers: [],
+    })
+    expect(result.station).toEqual({
+      name: 'ALICE EXAMPLE',
+      locality: 'West Hartford, CT',
+      licenseClass: 'General',
+      source: 'HamDB',
+    })
+    expect(JSON.stringify(result)).not.toMatch(/Wrong Name|private/)
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
+
+it('keeps a club name when HamDB has a grid but no city', async () => {
+  vi.stubGlobal('fetch', async () =>
+    Response.json({
+      hamdb: {
+        messages: { status: 'OK' },
+        callsign: { call: 'VE3ABC', name: 'NORTH RADIO CLUB', grid: 'FN03' },
+      },
+    }),
+  )
+  try {
+    const result = await offline({ ...search, call: 'VE3ABC', grid: undefined }, signal, {
+      updatedAt: 'v1',
+      receivers: [],
+    })
+    expect(result.station?.name).toBe('NORTH RADIO CLUB')
+    expect(result.station?.locality).toBe('')
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})

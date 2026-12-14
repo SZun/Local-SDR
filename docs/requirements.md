@@ -14,7 +14,7 @@ Target five seconds from Find receivers to reviewable results under normal condi
 
 ## Finding the station (5–10)
 
-- Support worldwide ordinary call signs. Use the registered location at the best available Maidenhead precision. Measure from the grid center in miles. Prefer community-maintained data. Resolve only the location needed for listening when Find receivers is submitted. Do not display operator profiles, autocomplete personal data, or cache lookups. When sources disagree, use the most trustworthy and allow a per-search grid correction. Actual transmission may be elsewhere.
+- Support worldwide ordinary call signs. Use the registered location at the best available Maidenhead precision. Measure from the grid center in miles. Prefer community-maintained data. On Find receivers, show the call sign, registered person or club, city and state or region, country where useful, grid, license class and source when available. Keep this separate from the receiving site. Omit street addresses, postal codes and contacts. Do not autocomplete personal data or cache lookups. When sources disagree, use the most trustworthy and allow a per-search grid correction. Actual transmission may be elsewhere.
 - If lookup fails, offer inline grid entry immediately, with city or coordinates as alternatives. Keep tuning inputs intact. No standalone location search or special handling for portable or special call signs.
 
 ## Selecting a receiver (11–18)
@@ -30,7 +30,7 @@ Target five seconds from Find receivers to reviewable results under normal condi
 
 - Require frequency. Accept MHz or kHz, including explicit units. Show the normalized value before launch and flag ambiguous inputs. For example, 14.250 and 14250 both mean 14.250 MHz. Cover all HF amateur bands and all receiver-supported modes. Suggest mode by frequency and allow manual changes.
 - Start audio where permitted. Provide guidance when playback requires interaction. Try Next Receiver preserves frequency and mode during this search.
-- After location resolution, show a map with the target, highlighted recommendation, connecting line and up to three alternatives. Fit markers automatically, support pan and zoom, and keep selection outside the map. No custom player, waterfall, signal meter, or automatic frequency discovery.
+- After location resolution, show a full-color street map with a switchable Maidenhead grid visible by default, large zoom controls and station and overview buttons. Show a map with the target, highlighted recommendation, connecting line and up to three alternatives. Open centered on the station with the call sign and registered locality on its marker. Fit all shows every receiver on demand. Support pan and zoom and keep selection outside the map. No custom player, waterfall, signal meter, or automatic frequency discovery.
 
 ## Interface and scope (31–42)
 

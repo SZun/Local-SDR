@@ -6,11 +6,11 @@ from pathlib import Path
 
 import httpx
 from fastapi import FastAPI
-from pydantic import BaseModel, Field, TypeAdapter, field_validator
+from pydantic import AliasPath, BaseModel, Field, TypeAdapter, field_validator
 
 from services.health import router as health_router
 
-from . import GRID, center
+from . import GRID, center, registration
 
 app = FastAPI()
 app.include_router(health_router)
@@ -37,18 +37,22 @@ class Position(BaseModel):
 
 
 class Location(BaseModel):
+    station: registration.StationInfo | None = None
     target: Position | None = None
     grid: str | None = None
     warning: str | None = None
 
 
-def locate_grid(grid: str) -> Location:
+def locate_grid(grid: str, station: registration.StationInfo | None = None) -> Location:
     lat, lon = center(grid)
-    return Location(target=Position(lat=lat, lon=lon), grid=grid.upper())
+    return Location(
+        station=station, target=Position(lat=lat, lon=lon), grid=grid.upper()
+    )
 
 
 class Current(BaseModel):
     callsign: str
+    operClass: object = None
 
 
 class Square(BaseModel):
@@ -56,6 +60,8 @@ class Square(BaseModel):
 
 
 class Callook(BaseModel):
+    name: object = None
+    second_line: object = Field(None, validation_alias=AliasPath("address", "line2"))
     status: str
     current: Current
     location: Square
@@ -66,6 +72,12 @@ class Message(BaseModel):
 
 
 class Call(BaseModel):
+    fname: object = None
+    name: object = None
+    addr2: object = None
+    state: object = None
+    country: object = None
+    license_code: object = Field(None, alias="class")
     call: str
     grid: str
 
@@ -103,14 +115,32 @@ async def resolve(query: Locate, client: httpx.AsyncClient) -> Location:
                         record.status == "VALID"
                         and record.current.callsign.upper() == call
                     ):
-                        return locate_grid(record.location.gridsquare)
+                        return locate_grid(
+                            record.location.gridsquare,
+                            registration.callook(
+                                record.name,
+                                record.second_line,
+                                record.current.operClass,
+                            ),
+                        )
                 else:
                     data = HamDB.model_validate_json(response.content).hamdb
                     if (
                         data.messages.status == "OK"
                         and data.callsign.call.upper() == call
                     ):
-                        return locate_grid(data.callsign.grid)
+                        entry = data.callsign
+                        return locate_grid(
+                            entry.grid,
+                            registration.hamdb(
+                                entry.fname,
+                                entry.name,
+                                entry.addr2,
+                                entry.state,
+                                entry.country,
+                                entry.license_code,
+                            ),
+                        )
         except (TimeoutError, httpx.HTTPError, ValueError):
             continue
     return Location(warning=warning)

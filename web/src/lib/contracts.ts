@@ -23,7 +23,9 @@ export type Receiver = Position & {
   freeSlots: number | null
   checkedAt: string | null
 }
+export type StationInfo = { name: string; locality: string; licenseClass: string; source: string }
 export type SearchResult = {
+  station?: StationInfo | null
   target: Position | null
   grid: string | null
   options: Receiver[]

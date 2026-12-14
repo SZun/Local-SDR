@@ -106,3 +106,69 @@ def test_coordinate_conversion_keeps_input_inside_cell(lat: float, lon: float) -
 
 def test_city_and_published_offline_coordinates_agree() -> None:
     assert manual("Abéché, TD").grid == "KK03JT99"
+
+
+@pytest.mark.parametrize("provider", ["Callook", "HamDB"])
+async def test_registration_summary_is_limited_to_display_fields(provider: str) -> None:
+    call = "W1AW" if provider == "Callook" else "VE3ABC"
+    record = (
+        {
+            "status": "VALID",
+            "name": "ARRL HQ OPERATORS CLUB",
+            "current": {"callsign": call, "operClass": "EXTRA"},
+            "location": {"gridsquare": "FN31pr"},
+            "address": {"line1": "private street", "line2": "NEWINGTON, CT 06111-1234"},
+            "trustee": {"name": "private trustee"},
+        }
+        if provider == "Callook"
+        else {
+            "hamdb": {
+                "messages": {"status": "OK"},
+                "callsign": {
+                    "call": call,
+                    "fname": "ALEX",
+                    "name": "EXAMPLE",
+                    "grid": "FN03",
+                    "addr1": "private",
+                    "addr2": "NORTH YORK",
+                    "state": "ON",
+                    "country": "Canada",
+                    "class": "Basic",
+                },
+            }
+        }
+    )
+    async with httpx.AsyncClient(
+        transport=httpx.MockTransport(lambda _: httpx.Response(200, json=record))
+    ) as client:
+        result = await resolve(Locate(call=call), client)
+    assert result.station is not None
+    assert result.station.source == provider
+    assert result.station.locality == (
+        "Newington, CT" if provider == "Callook" else "North York, ON, Canada"
+    )
+    assert result.station.name == (
+        "ARRL HQ OPERATORS CLUB" if provider == "Callook" else "ALEX EXAMPLE"
+    )
+    assert result.station.license_class == (
+        "Extra" if provider == "Callook" else "BASIC"
+    )
+    assert (
+        "private" not in result.model_dump_json()
+        and "06111" not in result.model_dump_json()
+    )
+
+
+async def test_hamdb_club_name_without_city() -> None:
+    record = {
+        "hamdb": {
+            "messages": {"status": "OK"},
+            "callsign": {"call": "VE3ABC", "name": "NORTH RADIO CLUB", "grid": "FN03"},
+        }
+    }
+    async with httpx.AsyncClient(
+        transport=httpx.MockTransport(lambda _: httpx.Response(200, json=record))
+    ) as client:
+        result = await resolve(Locate(call="VE3ABC"), client)
+    assert result.station and result.station.name == "NORTH RADIO CLUB"
+    assert result.station.locality == ""

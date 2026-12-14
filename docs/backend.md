@@ -12,7 +12,7 @@ Round 6 resolves the earlier ambiguities. The search prepares a recommendation. 
 ## GraphQL (154–162)
 
 - Strawberry code-first gateway without federation. Commit schema and generate TypeScript operations using GraphQL Code Generator. Use a third-party Svelte integration.
-- One Find receivers query accepts call sign, frequency, mode, optional grid and receiver preference IDs. Return the chosen receiver, up to three alternatives, tuning links, map data and warnings. Cache only stable nonpersonal configuration.
+- One Find receivers query accepts call sign, frequency, mode, optional grid and receiver preference IDs. Include a transient registration summary for the matching call sign. Return the chosen receiver, up to three alternatives, tuning links, map data and warnings. Cache only stable nonpersonal configuration.
 - Stream receiver availability changes through GraphQL subscriptions. Release subscriptions when results are replaced or dismissed. Degrade to timestamped observations if streaming fails.
 - Allowlist generated operations and enforce request size and rate limits.
 

@@ -4,6 +4,7 @@ export const demo: SearchResult = {
   needsLocation: false,
   warnings: [],
   grid: 'FN31',
+  station: null,
   target: { lat: 41.5, lon: -73 },
   options: [1, 2, 3, 4].map((n) => ({
     id: 'demo-' + n,
@@ -28,6 +29,7 @@ export async function searchDemo(
   page: Page,
   result: (input: SearchInput) => Promise<SearchResult> = async () => demo,
 ) {
+  await page.context().route('https://tile.openstreetmap.org/**', (r) => r.abort())
   await page.context().routeWebSocket('**/graphql', (ws) =>
     ws.onMessage((msg) => {
       if (JSON.parse(String(msg)).type === 'connection_init')

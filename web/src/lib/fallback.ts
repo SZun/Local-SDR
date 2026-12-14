@@ -1,3 +1,4 @@
+import { callookStation, hamdbStation } from './station'
 import type { Position, Receiver, SearchInput, SearchResult } from './contracts'
 export function position(value: string): Position | null {
   const text = value.trim().toUpperCase()
@@ -18,7 +19,7 @@ export function position(value: string): Position | null {
   return { lat: lat + step / 2, lon: lon + step }
 }
 
-export async function resolve(call: string, signal: AbortSignal, get = fetch): Promise<string> {
+async function lookup(call: string, signal: AbortSignal, get = fetch) {
   const key = encodeURIComponent(call)
   const endpoints: string[] = []
   if (/^(?:[KNW]|A[A-L])/.test(call)) endpoints.push(`https://callook.info/${key}/json`)
@@ -36,18 +37,34 @@ export async function resolve(call: string, signal: AbortSignal, get = fetch): P
       if (!res.ok) continue
       const data = await res.json()
       const entry = data.hamdb?.callsign
-      const grid =
-        data.status === 'VALID' && data.current?.callsign === call
-          ? data.location?.gridsquare
-          : data.hamdb?.messages?.status === 'OK' && entry?.call === call
-            ? entry.grid
-            : null
-      if (typeof grid === 'string' && position(grid)) return grid
+      if (url.startsWith('https://callook.info/')) {
+        const grid = data.location?.gridsquare
+        if (
+          data.status === 'VALID' &&
+          data.current?.callsign?.toUpperCase() === call &&
+          typeof grid === 'string' &&
+          position(grid)
+        )
+          return {
+            grid,
+            station: callookStation(data.name, data.address?.line2, data.current.operClass),
+          }
+      } else if (
+        data.hamdb?.messages?.status === 'OK' &&
+        entry?.call?.toUpperCase() === call &&
+        typeof entry.grid === 'string' &&
+        position(entry.grid)
+      )
+        return { grid: entry.grid as string, station: hamdbStation(entry) }
     } catch {
       signal.throwIfAborted()
     }
   }
-  return ''
+  return { grid: '', station: null }
+}
+
+export async function resolve(call: string, signal: AbortSignal, get = fetch): Promise<string> {
+  return (await lookup(call, signal, get)).grid
 }
 
 type Station = Position & {
@@ -115,7 +132,10 @@ export async function offline(
   health?: Health,
 ): Promise<SearchResult> {
   stage?.('Checking station location…')
-  const grid = input.grid?.trim() || (await resolve(input.call, signal))
+  const manual = input.grid?.trim()
+  const { grid, station } = manual
+    ? { grid: manual, station: null }
+    : await lookup(input.call, signal)
   signal.throwIfAborted()
   const target = position(grid) ?? (await city(grid, signal))
   if (!target)
@@ -167,6 +187,7 @@ export async function offline(
     .slice(0, 4)
   return {
     grid,
+    station,
     target,
     options,
     needsLocation: false,

@@ -62,7 +62,13 @@
   <p role="status">Skipped receivers that are full, offline or have invalid links.</p>
 {/if}
 <div class="review">
-  {#if result.target}<ReceiverMap target={result.target} receivers={stations} {selected} />{/if}
+  {#if result.target}<ReceiverMap
+      call={input.call}
+      locality={result.station?.locality}
+      target={result.target}
+      receivers={stations}
+      {selected}
+    />{/if}
   <fieldset class="grid gap-2 min-w-0">
     <legend class="sr-only">Receivers</legend>
     {#each stations as receiver, index (receiver.id)}
@@ -182,7 +188,7 @@
   }
   @media (min-width: 56rem) {
     .review {
-      grid-template-columns: 1fr 1.2fr;
+      grid-template-columns: minmax(0, 1.5fr) minmax(22rem, 1fr);
     }
   }
 

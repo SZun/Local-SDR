@@ -1,3 +1,4 @@
+import { locatorGrid } from './maidenhead'
 import * as L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { feature } from 'topojson-client'
@@ -5,16 +6,36 @@ import type { Topology, GeometryCollection } from 'topojson-specification'
 import countries from 'world-atlas/countries-50m.json?url'
 import type { Position, Receiver } from './contracts'
 
-export function createMap(container: HTMLElement, target: Position, onMapError: () => void) {
+export function createMap(
+  container: HTMLElement,
+  target: Position,
+  call: string,
+  locality: string,
+  onMapError: () => void,
+  onTileError: () => void,
+) {
   const map = L.map(container, {
     attributionControl: false,
     minZoom: 0,
-    maxZoom: 13,
+    maxZoom: 16,
     zoomAnimation: false,
     fadeAnimation: false,
-    scrollWheelZoom: false,
+    scrollWheelZoom: true,
     preferCanvas: false,
   })
+  map.createPane('geography').style.zIndex = '150'
+  const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 16,
+    referrerPolicy: 'origin',
+    noWrap: true,
+    updateWhenIdle: true,
+  })
+  tiles.once('tileerror', () => {
+    tiles.remove()
+    onTileError()
+  })
+  tiles.addTo(map)
+  const grid = locatorGrid(map)
   const controller = new AbortController()
   async function drawBorders() {
     const response = await fetch(countries, { signal: controller.signal })
@@ -24,7 +45,8 @@ export function createMap(container: HTMLElement, target: Position, onMapError: 
     const land = feature(topology, topology.objects.countries)
     L.geoJSON(land, {
       interactive: false,
-      style: { color: 'var(--edge)', weight: 1, fillColor: 'var(--paper)', fillOpacity: 1 },
+      pane: 'geography',
+      style: { color: '#81988c', weight: 1, fillColor: '#e3edd0', fillOpacity: 1 },
     })
       .addTo(map)
       .bringToBack()
@@ -36,34 +58,43 @@ export function createMap(container: HTMLElement, target: Position, onMapError: 
   const observer = new ResizeObserver(() => map.invalidateSize())
   observer.observe(container)
   const point = (p: Position) => L.latLng(p.lat, p.lon)
-  let previous = ''
+  map.setView(point(target), 9, { animate: false })
+  function fit(receivers: Receiver[]) {
+    map.fitBounds(L.latLngBounds([target, ...receivers].map(point)), {
+      paddingTopLeft: [locality ? 95 : 65, locality ? 90 : 65],
+      paddingBottomRight: [locality ? 95 : 65, locality ? 78 : 44],
+      maxZoom: 10,
+      animate: false,
+    })
+  }
+  const stationLabel = document.createElement('div')
+  const callsign = document.createElement('strong')
+  callsign.textContent = call
+  stationLabel.append(callsign)
+  if (locality) {
+    const place = document.createElement('span')
+    place.textContent = locality
+    stationLabel.append(place)
+  }
   return {
+    fit,
+    grid,
     draw(receivers: Receiver[], selected?: string) {
-      const ids = receivers.map((r) => r.id).join(',')
-      if (previous !== ids || !previous) {
-        map.fitBounds(L.latLngBounds([target, ...receivers].map(point)), {
-          padding: [65, 40],
-          maxZoom: 10,
-          animate: false,
-        })
-        previous = ids
-      }
       layers.clearLayers()
       const choice = receivers.find((r) => r.id === selected)
-      const ink = 'var(--ink)'
-      const paper = 'var(--paper)'
+      const blue = '#064da5'
       if (choice)
         L.polyline([point(target), point(choice)], {
-          color: ink,
-          weight: 2,
+          color: blue,
+          weight: 3,
           dashArray: '5 5',
         }).addTo(layers)
       for (const r of receivers) {
         const marker = L.circleMarker(point(r), {
-          color: ink,
+          color: r === choice ? '#fff' : blue,
           weight: 2,
-          radius: r === choice ? 8 : 6,
-          fillColor: r === choice ? ink : paper,
+          radius: r === choice ? 10 : 7,
+          fillColor: r === choice ? blue : '#fff',
           fillOpacity: 1,
         }).addTo(layers)
         const label = document.createElement('span')
@@ -75,19 +106,20 @@ export function createMap(container: HTMLElement, target: Position, onMapError: 
         })
       }
       L.circleMarker(point(target), {
-        color: ink,
+        color: '#fff',
         radius: 10,
         weight: 3,
-        fillColor: paper,
+        fillColor: '#bf311b',
         fillOpacity: 1,
       })
         .addTo(layers)
-        .bindTooltip('Station', {
+        .bindTooltip(stationLabel, {
+          className: 'station-label',
           permanent: true,
           direction: choice && choice.lat < target.lat ? 'top' : 'bottom',
           offset: [0, choice && choice.lat < target.lat ? -8 : 8],
         })
-      L.circleMarker(point(target), { color: ink, radius: 3, fillOpacity: 1 }).addTo(layers)
+      L.circleMarker(point(target), { color: '#fff', radius: 2, fillOpacity: 1 }).addTo(layers)
     },
     destroy() {
       controller.abort()

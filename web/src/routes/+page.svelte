@@ -2,6 +2,8 @@
   import { onMount, tick } from 'svelte'
   import Header from '../lib/Header.svelte'
   import SearchForm from '../lib/SearchForm.svelte'
+  import StationSummary from '../lib/StationSummary.svelte'
+  import ReceiverMap from '../lib/ReceiverMap.svelte'
   import Review from '../lib/Review.svelte'
   import { search, startup } from '../lib/api'
   import type { SearchInput, SearchResult } from '../lib/contracts'
@@ -74,10 +76,13 @@
     <div role="status">{busy ? stage : warning}</div>
     {#if busy}<progress class="w-full" aria-label="Receiver search"></progress>{/if}
     {#if review}
-      <div class="flex gap-2 items-center justify-between flex-wrap">
+      <div class="flex gap-3 items-center justify-between flex-wrap">
         <h2 tabindex="-1" bind:this={heading}>
           {review.result.needsLocation ? 'Where is the station?' : 'Choose a receiver'}
         </h2>
+        {#if !review.result.needsLocation}
+          <StationSummary input={review.input} result={review.result} />
+        {/if}
         {#if !correction}<button
             class="text-sm"
             onclick={async () => {
@@ -86,13 +91,19 @@
               location?.focus()
             }}
           >
-            {review.result.grid ?? 'Station'} · Correct location
+            Correct location
           </button>{/if}
       </div>
       {#each review.result.warnings as message, i (i)}<p class="text-sm">{message}</p>{/each}
       {#if review.result.options.length}
         <Review {prefs} result={review.result} input={review.input} />
       {:else if !review.result.needsLocation}
+        {#if review.result.target}<ReceiverMap
+            call={review.input.call}
+            locality={review.result.station?.locality}
+            target={review.result.target}
+            receivers={[]}
+          />{/if}
         <p>No compatible receivers are available. Check the frequency or mode and try again.</p>
       {/if}
     {/if}

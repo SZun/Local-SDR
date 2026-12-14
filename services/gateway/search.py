@@ -20,7 +20,7 @@ from services.receiver.app import (
     statuses,
 )
 
-from .schema import Position, Receiver, SearchInput, SearchResult, Status
+from .schema import Position, Receiver, SearchInput, SearchResult, StationInfo, Status
 
 type Catalog = Callable[[], Awaitable[list[Station]]]
 
@@ -73,6 +73,7 @@ async def search(input: SearchInput, catalog: Catalog | None = None) -> SearchRe
         )
         if not location.target:
             return SearchResult(
+                station=None,
                 target=None,
                 grid=None,
                 options=[],
@@ -145,6 +146,9 @@ async def search(input: SearchInput, catalog: Catalog | None = None) -> SearchRe
             for s in ranked.options[:4]
         ]
         return SearchResult(
+            station=StationInfo(**location.station.model_dump())
+            if location.station
+            else None,
             target=Position(**target.model_dump()),
             grid=location.grid,
             options=results,

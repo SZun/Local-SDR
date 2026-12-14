@@ -10,9 +10,11 @@ Hear a weak station through a public receiver near the station's estimated locat
 
 Try W1AW and 14.250 MHz USB to test the controls. This example makes no claim that W1AW is on that frequency. Use a station you can hear now to test actual reception. A registered grid may differ from the station's current location. Correct it with a grid such as FN31pr, decimal latitude and longitude, or a unique city and two-letter country code.
 
+The station summary shows the registered person or club and locality when available. A marker estimates the station location from the center of its grid. The map opens on the station area with Maidenhead squares visible. Choose **Station** to zoom in, **Fit all** for the receiver overview, or **Grid** to hide or show the squares. Registration details disappear when you edit the search.
+
 ## What runs where
 
-- The static website works without backend credentials. It makes direct HTTPS requests to Callook and HamDB for station location. It ranks compatible entries from a small independently reviewed [directory](web/static/directory.json) by distance. Live occupancy, quality and propagation require the backend. The map and city index are bundled.
+- The static website works without backend credentials. It makes direct HTTPS requests to Callook and HamDB for station location. It ranks compatible entries from a small independently reviewed [directory](web/static/directory.json) by distance. Live occupancy, quality and propagation require the backend. The city index and fallback country outlines are bundled. The color street map uses Leaflet and [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Map requests disclose the visible area, your IP address and the site origin to the tile server. They omit the name and call sign.
 - The full local stack runs four FastAPI services, PostGIS and RabbitMQ. GraphQL provides ranking and live status where supported. The [propagation model](services/ranking/MODEL.md) is experimental. Predictions can differ substantially from what you hear.
 - No accounts, analytics, search history or transmission. Provider requests disclose the queried call sign to those services. Opening a receiver discloses your connection and tuning information to its operator. HTTP-only receivers use unencrypted links. Favorites and exclusions are stored only in your browser. Backend searches send their receiver IDs transiently to apply those preferences.
 

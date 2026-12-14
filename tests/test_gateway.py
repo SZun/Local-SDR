@@ -142,3 +142,29 @@ async def test_unchecked_receivers_do_not_backfill_failures(
         SearchInput(call="W1AW", hz=7100000, grid="EN61", mode="USB"), catalog
     )
     assert not result.options
+
+
+async def test_station_returned_even_without_receivers(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from services.location.app import Locate, Location, locate_grid
+    from services.location.registration import StationInfo
+
+    async def registration(query: Locate) -> Location:
+        return locate_grid(
+            "FN31",
+            StationInfo(
+                name="Test Club",
+                locality="Newington, CT",
+                license_class="",
+                source="Callook",
+            ),
+        )
+
+    async def empty() -> list[Station]:
+        return []
+
+    monkeypatch.setattr("services.gateway.search.locate", registration)
+    result = await search(SearchInput(call="W1AW", hz=7100000, mode="USB"), empty)
+    assert result.station and result.station.locality == "Newington, CT"
+    assert result.options == []

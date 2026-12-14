@@ -37,12 +37,17 @@
     may differ from where the station is transmitting. You can correct it after searching.
   </p>
   <p>
+    Station zooms to the call sign’s estimated location. Fit all shows the receivers too. Grid shows
+    Maidenhead locator squares.
+  </p>
+  <p>
     Choose a receiver, then select Open SDR. Press Play or Start on the receiver page if needed.
   </p>
   <p>
     <small>
-      City lookup uses GeoNames (CC BY 4.0). Map data from Natural Earth. Ground-wave calculations
-      use NTIA LFMF when available.
+      City lookup uses GeoNames (CC BY 4.0). OpenStreetMap contributors provide street maps. Tile
+      requests reveal the area in view. The basic map uses bundled Natural Earth outlines.
+      Ground-wave calculations use NTIA LFMF when available.
     </small>
   </p>
   <button class="primary w-full mt-6" onclick={() => help.close()}>Close</button>

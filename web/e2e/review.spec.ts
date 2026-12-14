@@ -72,3 +72,42 @@ test('network outage stops progress, retains input and offers retry', async ({ p
   await expect(dial).toHaveValue('7.120')
   await expect(page.getByLabel('Call sign')).toHaveValue('K1ABC')
 })
+
+test('shows the registered station separately from the selected receiver and clears on edit', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await searchDemo(page, async () => ({
+    ...demo,
+    station: {
+      name: 'ARRL HQ OPERATORS CLUB',
+      locality: 'Newington, CT',
+      licenseClass: 'Extra',
+      source: 'Callook',
+    },
+  }))
+  const station = page.getByRole('region', { name: 'Station registration' })
+  for (const label of [
+    'W1AW',
+    'Newington, CT',
+    'ARRL HQ OPERATORS CLUB',
+    'FN31',
+    'Extra',
+    'Callook',
+  ])
+    await expect(station).toContainText(label)
+  await page.getByRole('radio').nth(1).check()
+  await expect(station).toContainText('Newington, CT')
+  await expect(page.getByRole('button', { name: 'Open SDR' })).toBeInViewport({ ratio: 1 })
+  await page.getByLabel('Call sign').fill('W2ZZ')
+  await expect(station).toHaveCount(0)
+})
+
+test('a resolved station stays on the map when no SDR covers the frequency', async ({ page }) => {
+  await searchDemo(page, async () => ({ ...demo, options: [] }))
+  await expect(page.getByText(/No compatible/)).toBeVisible()
+  await expect(
+    page.getByRole('region', { name: 'Station and receivers' }).getByText('W1AW'),
+  ).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Open SDR' })).toHaveCount(0)
+})

@@ -5,6 +5,12 @@ query FindReceivers($input: SearchInput!) {
       lon
     }
     grid
+    station {
+      name
+      locality
+      licenseClass
+      source
+    }
     options {
       id
       name

@@ -177,7 +177,7 @@ progress {
   accent-color: var(--ink);
 }
 .compact {
-  width: min(100% - 2rem, 62rem);
+  width: min(100% - 2rem, 70rem);
   margin-top: 1.25rem;
 }
 .compact form {
