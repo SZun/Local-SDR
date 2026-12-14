@@ -428,9 +428,9 @@ requires-dist = [
     { name = "fastapi" },
     { name = "httpx" },
     { name = "proplib-lfmf", specifier = "==1.1.0" },
-    { name = "psycopg", extras = ["binary"], specifier = ">=3" },
+    { name = "psycopg", extras = ["binary"], specifier = ">=3.3.10" },
     { name = "pydantic", specifier = ">=2.11" },
-    { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2" },
+    { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.1.10" },
     { name = "strawberry-graphql", extras = ["fastapi"] },
     { name = "uvicorn", extras = ["standard"] },
 ]
