@@ -1,0 +1,20 @@
+import { test, expect } from '@playwright/test'
+import { searchDemo } from './fixtures'
+test('remembers favorites and restores exclusions without retaining the call', async ({ page }) => {
+  await searchDemo(page)
+  const favorite = page.getByRole('button', { name: 'Favorite Receiver 1' })
+  await favorite.click()
+  await expect(favorite).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('button', { name: 'Exclude Receiver 2' }).click()
+  await expect(page.getByRole('radio')).toHaveCount(3)
+  expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain('W1AW')
+  await page.reload()
+  await expect(page.getByLabel('Call sign')).toHaveValue('')
+  await page.getByLabel(/Frequency/).fill('14.250')
+  await page.getByLabel('Call sign').fill('W1AW')
+  await page.getByLabel('Call sign').press('Enter')
+  await expect(page.getByRole('radio')).toHaveCount(3)
+  await expect(favorite).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('button', { name: /Restore excluded/ }).click()
+  await expect(page.getByRole('radio')).toHaveCount(4)
+})

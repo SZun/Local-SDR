@@ -1,0 +1,9 @@
+.svelte-kit
+build
+coverage
+test-results
+playwright-report
+pnpm-lock.yaml
+src/lib/generated*
+static/directory.json
+static/cities.json

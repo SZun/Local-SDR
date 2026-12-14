@@ -1,0 +1,33 @@
+[project]
+name="callsign-to-local-sdr"
+version="0.1.0"
+requires-python=">=3.12,<3.15"
+dependencies=[
+  "fastapi",
+  "uvicorn[standard]",
+  "httpx",
+  "strawberry-graphql[fastapi]",
+  "pydantic>=2.11",
+  "sqlalchemy[asyncio]>=2",
+  "psycopg[binary]>=3",
+  "alembic",
+  "aio-pika",
+  "proplib-lfmf==1.1.0",
+]
+
+[dependency-groups]
+dev=["pyright", "ruff", "pytest", "pytest-asyncio", "hypothesis","geonamescache>=3.0.2"]
+
+[tool.pyright]
+typeCheckingMode="strict"
+stubPath="services/typings"
+include=["services", "tests"]
+pythonVersion="3.12"
+
+[tool.pytest.ini_options]
+asyncio_mode="auto"
+asyncio_default_fixture_loop_scope="function"
+pythonpath=["."]
+
+[tool.ruff.lint]
+extend-select=["I","UP"]

@@ -1,0 +1,55 @@
+type Position {
+  lat: Float!
+  lon: Float!
+}
+
+type Query {
+  findReceivers(input: SearchInput!): SearchResult!
+}
+
+type Receiver {
+  id: String!
+  availability: String!
+  freeSlots: Int
+  checkedAt: String
+  lat: Float!
+  lon: Float!
+  name: String!
+  network: String!
+  url: String!
+  miles: Float!
+  automatic: Boolean!
+  antenna: String!
+  minHz: Int!
+  maxHz: Int!
+  quality: Float
+  reason: String!
+}
+
+input SearchInput {
+  call: String!
+  hz: Int!
+  mode: String!
+  grid: String = null
+  favorites: [String!]! = []
+  exclusions: [String!]! = []
+}
+
+type SearchResult {
+  target: Position
+  grid: String
+  options: [Receiver!]!
+  warnings: [String!]!
+  needsLocation: Boolean!
+}
+
+type Status {
+  id: String!
+  availability: String!
+  freeSlots: Int
+  checkedAt: String
+}
+
+type Subscription {
+  availability(ids: [String!]!): Status!
+}

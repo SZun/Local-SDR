@@ -1,0 +1,69 @@
+name: callsign-sdr
+x-api: &api
+  build: .
+  image: callsign-sdr-local
+  healthcheck:
+    test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+    interval: 10s
+    timeout: 4s
+    retries: 8
+services:
+  gateway:
+    <<: *api
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      DATABASE_URL: &dsn postgresql://postgres:${POSTGRES_PASSWORD:-local-only}@db/radio
+      AMQP_URL: amqp://radio:${QUEUE_PASSWORD:-local-only}@queue/
+      LOCATION_URL: http://location:8000
+      RANKING_URL: http://ranking:8000
+      RECEIVER_URL: http://receiver:8000
+    depends_on:
+      db: {condition: service_healthy}
+      location: {condition: service_started}
+      ranking: {condition: service_started}
+      receiver: {condition: service_started}
+  location:
+    <<: *api
+    environment: {SERVICE: location}
+  receiver:
+    <<: *api
+    environment:
+      SERVICE: receiver
+      DATABASE_URL: *dsn
+    depends_on:
+      db: {condition: service_healthy}
+  ranking:
+    <<: *api
+    environment: {SERVICE: ranking}
+  web:
+    build: ./web
+    ports: ["127.0.0.1:5173:80"]
+    depends_on:
+      gateway: {condition: service_started}
+  db:
+    image: postgis/postgis:17-3.5
+    platform: linux/amd64
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-only}
+      POSTGRES_DB: radio
+    volumes:
+      - stations:/var/lib/postgresql/data
+    ports: ["127.0.0.1:55439:5432"]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U postgres -d radio"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  queue:
+    image: rabbitmq:4-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: radio
+      RABBITMQ_DEFAULT_PASS: ${QUEUE_PASSWORD:-local-only}
+    ports: ["127.0.0.1:55679:5672"]
+    healthcheck:
+      test: ["CMD","rabbitmq-diagnostics","-q","ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+volumes:
+  stations:

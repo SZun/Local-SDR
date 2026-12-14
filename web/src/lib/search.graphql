@@ -1,0 +1,37 @@
+query FindReceivers($input: SearchInput!) {
+  findReceivers(input: $input) {
+    target {
+      lat
+      lon
+    }
+    grid
+    options {
+      id
+      name
+      network
+      url
+      miles
+      automatic
+      antenna
+      minHz
+      maxHz
+      lat
+      lon
+      quality
+      reason
+      availability
+      freeSlots
+      checkedAt
+    }
+    warnings
+    needsLocation
+  }
+}
+subscription Availability($ids: [String!]!) {
+  availability(ids: $ids) {
+    id
+    availability
+    freeSlots
+    checkedAt
+  }
+}

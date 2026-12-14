@@ -1,0 +1,7 @@
+set -eu
+pnpm --dir web exec lint-staged --config lint-staged.config.js
+uv run ruff check
+uv run pyright
+uv run pytest -q
+pnpm --dir web check
+pnpm --dir web test

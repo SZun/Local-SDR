@@ -1,0 +1,186 @@
+<!doctype html>
+<!-- Throwaway study. Which layout makes it easiest to verify the receiver before launch? -->
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Callsign to local SDR · Layout study</title>
+<link rel="icon" id="favicon">
+<style>
+*{box-sizing:border-box}body{--bg:#fafafa;--paper:white;--ink:#151515;--mid:#606060;--edge:#d6d6d6;--soft:#eee;margin:0;background:var(--bg);color:var(--ink);font:16px/1.42 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;padding-bottom:95px}
+body.dark{--bg:#111;--paper:#191919;--ink:#fafafa;--mid:#bcbcbc;--edge:#484848;--soft:#303030;color-scheme:dark}
+[hidden]{display:none!important}header,.row,nav,button,.station,.brand{display:flex;align-items:center;gap:12px}header,.row{justify-content:space-between}
+header{height:76px;padding:0 5%;border-bottom:1px solid var(--edge);background:var(--paper)}.brand{font-size:19px;letter-spacing:-.6px;font-weight:650}.brand svg{width:36px}
+button,input,select{font:inherit;color:inherit;border:1px solid var(--edge);background:var(--paper);border-radius:13px;padding:12px;min-width:0}button,select,summary,.station{cursor:pointer}button{justify-content:center;font-weight:570;min-height:44px}button:hover,.station:hover{background:var(--soft)}:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+header button,nav button{border:none;padding:8px;min-width:42px;background:transparent}svg{display:block}button svg{width:21px;fill:none;stroke:currentColor;stroke-width:1.8}
+main{width:min(100% - 48px,1000px);margin:clamp(30px,8vh,110px) auto 0}h1,h2,p{margin:0}h1{font-size:clamp(36px,4vw,50px);letter-spacing:-.055em;line-height:1.15;font-weight:650}h2{font-size:24px;letter-spacing:-.04em}p,small{color:var(--mid)}p{margin-top:9px}small{font-size:14px}.intro{text-align:center;margin-bottom:32px}
+form{display:grid;grid-template-columns:1fr 1.45fr .8fr;gap:22px;padding:30px;border-radius:24px;border:1px solid var(--edge);background:var(--paper);box-shadow:0 10px 28px #00000006}
+label{display:grid;gap:8px;font-weight:560;min-width:0}.control{display:flex;align-items:center;border:1px solid var(--edge);border-radius:13px;padding-right:14px;background:var(--paper)}.control:focus-within{outline:2px solid var(--ink)}
+input,select{width:100%;height:66px;font:550 27px ui-monospace,Menlo,Consolas,monospace;letter-spacing:-1px}#call{text-transform:uppercase}#frequency{border:none;outline:none;font-size:33px}.control span{color:var(--mid)}
+.dial{position:relative;grid-column:1/-1;height:56px;background:repeating-linear-gradient(90deg,var(--mid) 0 1px,transparent 1px 1%) center top/100% 10px no-repeat,repeating-linear-gradient(90deg,var(--mid) 0 1px,transparent 1px 10%) center top/100% 22px no-repeat;border-top:1px solid var(--edge);mask-image:linear-gradient(90deg,transparent,black 10% 90%,transparent)}
+.dial:after{content:"";position:absolute;top:0;left:50%;width:3px;height:30px;background:var(--ink)}.dial span{position:absolute;top:32px;transform:translateX(-50%);font:14px ui-monospace,monospace;color:var(--mid)}.dial span:nth-child(3){font-weight:bold;color:var(--ink)}
+.primary{background:var(--ink);color:var(--paper);border:none;min-height:56px;border-radius:32px;padding:14px 26px;font-size:17px}.primary:hover{background:var(--ink);opacity:.84}form button{grid-column:1/-1;width:100%}#demo{text-align:center;margin:18px auto}#error{grid-column:1/-1}#error:empty{display:none}#loading,#results{margin-top:26px}progress{width:100%;height:14px;accent-color:var(--ink)}
+.review{display:grid;grid-template-columns:1.18fr 1fr;gap:22px;margin-top:12px}#places{display:grid;gap:6px}.station{border:1px solid var(--edge);border-radius:12px;padding:10px 14px;background:var(--paper);min-height:58px}.station:has(:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}.station input{width:20px;height:20px;margin:0;accent-color:var(--ink)}.station small{margin-left:auto;font-weight:400}
+.map{border:1px solid var(--edge);border-radius:16px;overflow:hidden;background:var(--soft);display:grid;align-content:center}.map svg{width:100%;max-height:243px}.map text{font:14px Arial;fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:3px}
+#summary{margin:12px 0}#summary small{display:block}dialog{color:inherit;background:var(--paper);border:1px solid var(--edge);border-radius:24px;width:min(430px,92vw);padding:28px}dialog::backdrop{background:#0007}dialog button{width:100%;margin-top:24px}
+nav{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);padding:4px 7px;border-radius:38px;border:1px solid #555;background:#202020;color:white;box-shadow:0 4px 16px #0002;white-space:nowrap;z-index:2}nav button{border-radius:50%;color:white;font-size:23px;line-height:1}nav button:hover{background:#414141}nav output{font-size:14px;text-align:center;min-width:155px}
+body[data-layout=B] main{display:grid;grid-template-columns:350px 1fr;gap:22px 40px;max-width:1120px}
+body[data-layout=B] form{grid-template-columns:1fr;align-self:start;gap:16px;padding:22px}
+body[data-layout=B] .intro{text-align:left;grid-column:1/-1;margin:0}
+body[data-layout=B] #demo{grid-column:1/-1;margin:0}
+body[data-layout=B] .review{display:flex;flex-direction:column-reverse;gap:10px}
+body[data-layout=B] .map svg{height:156px}
+body[data-layout=B] #results{margin:0}
+#scope{display:none}body[data-layout=B] #scope:not([hidden]){display:grid;align-content:center;background:var(--ink);color:var(--paper);border-radius:24px;padding:32px}#scope svg{width:100%}#scope strong{font:clamp(38px,5vw,72px) monospace;letter-spacing:-.06em}
+body[data-layout=C] main{max-width:660px}
+body[data-layout=C] form{display:flex;flex-wrap:wrap;background:none;box-shadow:none;border:0;padding:0}
+body[data-layout=C] label{flex:1}body[data-layout=C] label.frequency{flex-basis:100%;order:-1}
+body[data-layout=C] #frequency{font-size:clamp(48px,7vw,80px);height:110px;text-align:center;letter-spacing:-.07em}
+body[data-layout=C] .dial{display:none}body[data-layout=C] .review{display:block}body[data-layout=C] .map{margin-top:12px}
+body.busy main,body.ready main{margin-top:22px}.ready .intro,.ready .dial,.ready #demo{display:none}.ready form{padding:14px;gap:12px;grid-template-columns:1fr 1.3fr .8fr 1.1fr;align-items:end}.ready form button{grid-column:auto}.ready input,.ready select{height:56px;font-size:22px}
+@media(max-width:850px){body[data-layout=B] main{display:block}#scope{margin-top:18px}form,.ready form{grid-template-columns:1fr 1fr;padding:18px;gap:14px}form label.frequency{grid-row:2;grid-column:1/-1}.ready form button{grid-column:1/-1}.review{grid-template-columns:1fr}header{height:62px}.brand{font-size:16px}.row{gap:6px}main{width:calc(100% - 26px)}.station{gap:8px;padding:10px;font-size:15px}.station small{font-size:12px}#summary{align-items:stretch;flex-direction:column}body[data-layout=B] #results{margin-top:16px}.dial span{font-size:11px}header button{min-width:34px;padding:5px}.brand svg{width:26px}}
+
+@media(min-width:851px){
+ body[data-layout=B] main{margin-top:24px}
+ body[data-layout=B] form{gap:10px;padding:16px}
+ body[data-layout=B] .station{min-height:50px;padding-block:6px}
+ body[data-layout=B] .map svg{height:148px}
+ body[data-layout=C].ready main{max-width:960px}
+ body[data-layout=C].ready form{display:grid;grid-template-columns:1.4fr 1fr .72fr 1.15fr}
+ body[data-layout=C].ready label.frequency{order:0}
+ body[data-layout=C].ready #frequency{font-size:30px;height:56px}
+ body[data-layout=C].ready .review{display:grid;grid-template-columns:1fr 1.15fr}
+ body[data-layout=C].ready .map{margin:0;grid-area:1/1}
+}
+@media(max-width:850px){
+ .ready #summary{margin-bottom:28px}
+ body[data-layout=C] form label{flex-basis:100%}
+}
+@media(max-height:740px),(max-width:850px){
+ nav{position:relative;bottom:auto;width:fit-content;margin:20px 0}
+ body{padding-bottom:8px}
+}
+@media(max-height:740px) and (min-width:851px){
+ header{height:58px}main{margin-top:20px}.intro{margin-bottom:18px}
+ h1{font-size:36px}body[data-layout=C] #frequency{height:82px;font-size:60px}
+ form{gap:14px}#demo{margin:10px auto}
+}
+</style>
+<body>
+<header><div class="brand"><svg id="logo" viewBox="0 0 40 40"><rect width="40" height="40" rx="12"/><path stroke="white" stroke-width="2.6" stroke-linecap="round" d="M8 18v4m6-10v16m6-21v26m6-21v16m6-10v4"/></svg>Callsign to local SDR</div>
+<div class="row"><button id="theme" aria-label="Switch theme"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path fill="currentColor" d="M12 3a9 9 0 000 18Z"/></svg></button><button id="help" aria-label="Help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 116 0c0 2-3 2-3 5m0 2v2"/></svg>Help</button></div></header>
+<main>
+<div class="intro"><h1>Find a nearby receiver</h1><p>Use a receiver near the station you want to hear.</p></div>
+<form novalidate>
+<label>Call sign<input id="call" value="W1AW" maxlength="12" autocomplete="off" spellcheck="false"></label>
+<label class="frequency">Frequency<div class="control"><input id="frequency" inputmode="decimal" value="14.250"><span id="units">MHz</span></div></label>
+<label>Mode<select id="mode"><option>USB</option><option>LSB</option><option>AM</option><option>CW</option><option>FM</option></select></label>
+<div class="dial" aria-hidden="true"></div><div id="error" role="alert"></div>
+<button type="submit" class="primary"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>Find receivers</button>
+</form>
+<div id="scope"><strong></strong><svg viewBox="0 0 500 120" aria-hidden="true"><path fill="none" stroke="currentColor"/></svg>Illustrative spectrum</div>
+<section id="loading" hidden><b role="status"></b><progress max="4" value="0" aria-label="Receiver search"></progress></section>
+<section id="results" hidden>
+<div class="row"><h2 tabindex="-1">Choose a receiver</h2><small>Simulated results</small></div>
+<div class="review"><div id="places"></div>
+<div class="map"><svg viewBox="0 0 410 235" role="img" aria-label="Illustrative receiver positions around Newington, Connecticut">
+<defs><pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M0 30V0H30" stroke="var(--mid)" fill="none" opacity=".13"/></pattern></defs>
+<path fill="var(--paper)" d="M0 0H410V182L366 179 335 188 318 185 287 195 266 190 243 195 213 193 184 198 165 194 155 203 137 198 117 210 89 212 63 226 0 228Z"/>
+<path d="M241 0Q215 35 226 63T241 122Q278 169 252 195M0 40H410M318 0V186M42 0L50 230" fill="none" stroke="var(--edge)" stroke-width="3"/>
+<path fill="url(#grid)" d="M0 0H410V235H0Z"/>
+<path id="connection" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 4"/>
+<g id="points"></g><path d="M198 82l8 8-8 8-8-8Z" fill="var(--ink)"/><text x="120" y="85">Station</text>
+<text x="10" y="22">Illustrative map</text></svg></div></div>
+<div class="row" id="summary"><div><b id="choice"></b><small id="reason"></small></div><button id="launch" class="primary">Open SDR ↗</button></div>
+</section>
+<p id="demo"><small>Design preview · Sample data only · No live radio</small></p>
+</main>
+<nav aria-label="Compare prototype layouts"><button id="back" aria-label="Previous layout">←</button><output></output><button id="forward" aria-label="Next layout">→</button></nav>
+<dialog aria-labelledby="previewTitle"><h2 id="previewTitle"></h2><p></p><button class="primary">Back to preview</button></dialog>
+<script>
+const $=s=>document.querySelector(s), body=document.body, freq=$('#frequency'), mode=$('#mode'), dialog=$('dialog')
+$('#favicon').href='data:image/svg+xml,'+encodeURIComponent($('#logo').outerHTML.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"'))
+body.classList.toggle('dark',matchMedia('(prefers-color-scheme:dark)').matches)
+$('#theme').onclick=()=>body.classList.toggle('dark')
+function show(title,text){$('dialog h2').textContent=title;$('dialog p').textContent=text;dialog.showModal()}
+$('dialog button').onclick=()=>dialog.close()
+$('#help').onclick=()=>show('How to listen','Enter the frequency on your radio in MHz or kHz, then the call sign. Check the mode and choose Find receivers. Review the options, then select Open SDR. This preview uses the same Connecticut examples for every search and simulates the handoff.')
+const layouts=['A · Search bar','B · Radio console','C · Frequency first']
+const requested='ABC'.indexOf(new URL(location.href).searchParams.get('variant'))
+let variant=requested<0?2:requested
+function switchLayout(step){
+ variant=(variant+step+3)%3
+ const url=new URL(location.href)
+ body.dataset.layout='ABC'[variant]
+ $('form').prepend((variant===2?freq:$('#call')).closest('label'))
+ $('output').textContent=layouts[variant]
+ url.searchParams.set('variant',body.dataset.layout)
+ if(step) history.replaceState(null,'',url)
+}
+$('#forward').onclick=()=>switchLayout(1)
+$('#back').onclick=()=>switchLayout(-1)
+document.addEventListener('keydown',e=>{
+ if(dialog.open||e.target.closest('input,select,textarea,[contenteditable]')||e.altKey||e.metaKey||e.ctrlKey)return
+ if(['ArrowLeft','ArrowRight'].includes(e.key))switchLayout(e.key==='ArrowLeft'?-1:1)
+})
+switchLayout(0)
+const samples=[['Hartford',7,'KiwiSDR',220,60],['New Haven',29,'WebSDR',149,187],['Middletown',12,'OpenWebRX',222,121],['Bristol',11,'KiwiSDR',105,108]]
+let timer,selected=0,manualMode=false
+mode.onchange=()=>{manualMode=true;update()}
+function read(){
+ const match=freq.value.trim().match(/^(\d+(?:\.\d+)?)\s*(mhz|khz)?$/i)
+ if(!match)return NaN
+ const kilo=match[2]?match[2].toLowerCase()==='khz':Number(match[1])>=1000
+ $('#units').textContent=kilo?'kHz':'MHz'
+ return Number(match[1])/(kilo?1000:1)
+}
+function update(){
+ clearInterval(timer)
+ $('#loading').hidden=$('#results').hidden=true
+ $('#scope').hidden=false
+ body.classList.remove('ready','busy')
+ $('#error').textContent=''
+ const mhz=read()
+ if(Number.isFinite(mhz)&&mhz<=30&&mhz>=1.8){
+   $('.dial').innerHTML=[-2,-1,0,1,2].map(i=>'<span style="left:'+(50+i*20)+'%">'+(mhz+i*.05).toFixed(3)+'</span>').join('')
+   $('#scope strong').textContent=mhz.toFixed(3)+' MHz'
+ }else{$('.dial').textContent='';$('#scope strong').textContent='— MHz'}
+}
+$('#scope path').setAttribute('d',Array.from({length:501},(_,i)=>(i?'L':'M')+i+' '+(108-7*Math.sin(i*120)-5*Math.cos(13*i)-[75,179,250,330,450].reduce((s,x)=>s+(x===250?92:34)*Math.exp(-(((i-x)/6)**2)),0))).join(' '))
+$('form').oninput=event=>{
+ update()
+ if(event.target===freq&&!manualMode)mode.value=read()<10?'LSB':'USB'
+}
+update()
+function selectReceiver(i){
+ selected=i
+ const [name,miles,network,x,y]=samples[i]
+ $('#choice').textContent=name+' · '+read().toFixed(3)+' MHz '+mode.value
+ $('#reason').textContent=i?network+' · '+miles+' miles from the station':'Recommended for proximity and signal quality'
+ $('#connection').setAttribute('d','M198 90L'+x+' '+y)
+ $('#points').innerHTML=samples.map(([place,,,a,b],n)=>'<circle cx="'+a+'" cy="'+b+'" r="'+(n===i?8:5)+'" stroke="var(--ink)" stroke-width="2" fill="'+(n===i?'var(--ink)':'var(--paper)')+'"/><text x="'+(a+13)+'" y="'+(b+5)+'">'+place+'</text>').join('')
+}
+function results(){
+ $('#loading').hidden=true
+ $('#results').hidden=false
+ body.classList.remove('busy');body.classList.add('ready')
+ $('#places').innerHTML=samples.map(([name,miles,network],i)=>'<label class="station"><input type="radio" name="receiver" value="'+i+'" '+(i?'':'checked')+'><span>'+name+(i?'':' ★')+'</span><small>'+network+' · '+miles+' mi</small></label>').join('')
+ $('#places').onchange=e=>selectReceiver(Number(e.target.value))
+ selectReceiver(0)
+ $('#results h2').focus({preventScroll:true})
+}
+$('form').onsubmit=e=>{
+ e.preventDefault();update()
+ const mhz=read()
+ if(!/^[A-Z0-9]{3,12}$/i.test($('#call').value.trim())){$('#error').textContent='Enter a call sign such as W1AW.';return}
+ if(!(mhz>=1.8&&mhz<=30)){$('#error').textContent='Enter a frequency from 1.8 to 30 MHz, such as 14.250 or 14250 kHz.';return}
+ freq.value=mhz.toFixed(3);update()
+ $('#scope').hidden=true;$('#loading').hidden=false;body.classList.add('busy')
+ const stages=['Locating station','Finding receivers','Checking availability','Ranking receivers']
+ let index=0
+ function stage(){
+   if(index===4){clearInterval(timer);results();return}
+   $('progress').value=index
+   $('#loading b').textContent='Demo · '+stages[index++]+'…'
+ }
+ stage();timer=setInterval(stage,420)
+}
+$('#launch').onclick=()=>show('Simulated handoff',$('#choice').textContent+' · '+samples[selected][2]+'. The live app would open this receiver in a new tab. No radio connection was made.')
+</script></body></html>

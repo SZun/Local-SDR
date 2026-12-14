@@ -1,0 +1,11 @@
+*
+!pyproject.toml
+!uv.lock
+!alembic.ini
+!db/
+!services/
+!scripts/
+!web/static/directory.json
+!web/src/lib/search.graphql
+**/__pycache__/
+!web/static/cities.json

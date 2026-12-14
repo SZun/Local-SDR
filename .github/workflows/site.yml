@@ -1,0 +1,87 @@
+name: Verify and publish
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    services:
+      postgres:
+        image: postgis/postgis:17-3.5
+        env:
+          POSTGRES_DB: radio_test
+          POSTGRES_PASSWORD: ephemeral
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 12
+      rabbitmq:
+        image: rabbitmq:4-alpine
+        env:
+          RABBITMQ_DEFAULT_USER: radio
+          RABBITMQ_DEFAULT_PASS: ephemeral
+        ports: ["5672:5672"]
+        options: --health-cmd "rabbitmq-diagnostics -q ping" --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      DATABASE_URL: postgresql://postgres:ephemeral@127.0.0.1/radio_test
+      AMQP_URL: amqp://radio:ephemeral@127.0.0.1/
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.12"
+      - run: |
+          uv sync --locked
+          uv run alembic upgrade head
+          uv run ruff check
+          uv run ruff format --check
+          uv run pyright
+          uv run pytest -q
+          uv run python scripts/catalog.py
+          uv export --no-dev --no-hashes -o /tmp/requirements.txt
+          uvx pip-audit -r /tmp/requirements.txt --no-deps --disable-pip
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - working-directory: web
+        run: |
+          npm install --global pnpm@12.23.0
+          pnpm install --frozen-lockfile
+          pnpm exec graphql-codegen --config codegen.ts
+          git diff --exit-code -- src/lib/generated.ts
+          pnpm audit --prod --audit-level high
+          pnpm check
+          pnpm lint
+          pnpm exec vitest run --coverage
+          pnpm exec playwright install --with-deps chromium
+          pnpm e2e
+      - working-directory: web
+        env:
+          PUBLIC_API_URL: ${{ vars.PUBLIC_API_URL }}
+          PUBLIC_BASE_PATH: /callsign-to-local-sdr
+        run: pnpm build
+      - uses: actions/upload-pages-artifact@v4
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          path: web/build
+  publish:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: verify
+    permissions:
+      pages: write
+      id-token: write
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: publish
